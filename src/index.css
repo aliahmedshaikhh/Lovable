@@ -2,32 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Hospi Healthcare Platform - Boldheart Inspired Design System */
+/* Hospi Healthcare Platform - Owner.com Inspired Design System */
 
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap');
 
 @layer base {
   :root {
-    --background: 40 20% 94%;
-    --foreground: 0 0% 8%;
+    --background: 30 20% 99%;
+    --foreground: 0 0% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 8%;
+    --card-foreground: 0 0% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 8%;
+    --popover-foreground: 0 0% 10%;
 
-    --primary: 262 83% 58%;
+    --primary: 12 80% 55%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 75 60% 50%;
-    --secondary-foreground: 0 0% 8%;
+    --secondary: 30 30% 96%;
+    --secondary-foreground: 0 0% 10%;
 
-    --muted: 40 15% 90%;
-    --muted-foreground: 0 0% 35%;
+    --muted: 30 15% 95%;
+    --muted-foreground: 0 0% 45%;
 
-    --accent: 262 60% 95%;
-    --accent-foreground: 262 83% 58%;
+    --accent: 12 60% 95%;
+    --accent-foreground: 12 80% 45%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
@@ -38,78 +38,78 @@
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
 
-    --border: 40 15% 85%;
-    --input: 40 15% 85%;
-    --ring: 262 83% 58%;
+    --border: 30 15% 90%;
+    --input: 30 15% 90%;
+    --ring: 12 80% 55%;
 
-    --radius: 0.5rem;
+    --radius: 1rem;
 
     /* Hospi specific tokens */
-    --hospi-gradient-start: 262 83% 58%;
-    --hospi-gradient-end: 280 70% 50%;
-    --hospi-glow: 262 83% 58%;
-    --hospi-dark: 0 0% 12%;
-    --hospi-lime: 75 60% 50%;
+    --hospi-gradient-start: 12 80% 55%;
+    --hospi-gradient-end: 25 90% 58%;
+    --hospi-glow: 12 80% 55%;
+    --hospi-coral: 12 80% 55%;
+    --hospi-coral-light: 12 60% 95%;
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 0 0% 8%;
-    --sidebar-primary: 262 83% 58%;
+    --sidebar-foreground: 0 0% 10%;
+    --sidebar-primary: 12 80% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 262 60% 95%;
-    --sidebar-accent-foreground: 262 83% 58%;
-    --sidebar-border: 40 15% 85%;
-    --sidebar-ring: 262 83% 58%;
+    --sidebar-accent: 12 60% 95%;
+    --sidebar-accent-foreground: 12 80% 45%;
+    --sidebar-border: 30 15% 90%;
+    --sidebar-ring: 12 80% 55%;
   }
 
   .dark {
-    --background: 0 0% 8%;
-    --foreground: 40 20% 94%;
+    --background: 0 0% 6%;
+    --foreground: 30 20% 95%;
 
-    --card: 0 0% 12%;
-    --card-foreground: 40 20% 94%;
+    --card: 0 0% 10%;
+    --card-foreground: 30 20% 95%;
 
-    --popover: 0 0% 12%;
-    --popover-foreground: 40 20% 94%;
+    --popover: 0 0% 10%;
+    --popover-foreground: 30 20% 95%;
 
-    --primary: 262 83% 65%;
-    --primary-foreground: 0 0% 8%;
+    --primary: 12 80% 60%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 75 60% 55%;
-    --secondary-foreground: 0 0% 8%;
+    --secondary: 0 0% 14%;
+    --secondary-foreground: 30 20% 95%;
 
-    --muted: 0 0% 18%;
-    --muted-foreground: 40 15% 60%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 30 15% 55%;
 
-    --accent: 262 50% 20%;
-    --accent-foreground: 262 83% 75%;
+    --accent: 12 40% 15%;
+    --accent-foreground: 12 80% 70%;
 
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 100%;
 
     --success: 142 70% 45%;
-    --success-foreground: 0 0% 8%;
+    --success-foreground: 0 0% 6%;
 
     --warning: 38 92% 55%;
-    --warning-foreground: 0 0% 8%;
+    --warning-foreground: 0 0% 6%;
 
-    --border: 0 0% 20%;
-    --input: 0 0% 20%;
-    --ring: 262 83% 65%;
+    --border: 0 0% 18%;
+    --input: 0 0% 18%;
+    --ring: 12 80% 60%;
 
-    --hospi-gradient-start: 262 83% 65%;
-    --hospi-gradient-end: 280 70% 55%;
-    --hospi-glow: 262 83% 65%;
-    --hospi-dark: 0 0% 8%;
-    --hospi-lime: 75 60% 55%;
+    --hospi-gradient-start: 12 80% 60%;
+    --hospi-gradient-end: 25 90% 62%;
+    --hospi-glow: 12 80% 60%;
+    --hospi-coral: 12 80% 60%;
+    --hospi-coral-light: 12 40% 15%;
 
-    --sidebar-background: 0 0% 10%;
-    --sidebar-foreground: 40 20% 94%;
-    --sidebar-primary: 262 83% 65%;
-    --sidebar-primary-foreground: 0 0% 8%;
-    --sidebar-accent: 262 50% 20%;
-    --sidebar-accent-foreground: 262 83% 75%;
-    --sidebar-border: 0 0% 20%;
-    --sidebar-ring: 262 83% 65%;
+    --sidebar-background: 0 0% 8%;
+    --sidebar-foreground: 30 20% 95%;
+    --sidebar-primary: 12 80% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 12 40% 15%;
+    --sidebar-accent-foreground: 12 80% 70%;
+    --sidebar-border: 0 0% 18%;
+    --sidebar-ring: 12 80% 60%;
   }
 }
 
@@ -120,13 +120,12 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Instrument Sans', sans-serif;
+    font-family: 'Inter', sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-family: 'DM Serif Display', serif;
+    font-weight: 400;
   }
 }
 
@@ -143,39 +142,40 @@
   }
 
   .hospi-card {
-    @apply bg-card rounded-xl border shadow-sm transition-all duration-300;
+    @apply bg-card rounded-2xl border shadow-sm transition-all duration-300;
   }
 
   .hospi-card:hover {
-    @apply shadow-lg -translate-y-1;
+    @apply shadow-lg;
   }
 
   .hospi-glow {
-    box-shadow: 0 0 60px hsl(var(--hospi-glow) / 0.2);
+    box-shadow: 0 8px 40px hsl(var(--hospi-glow) / 0.25);
   }
 
   .hospi-input {
-    @apply bg-background border border-input rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200;
+    @apply bg-background border border-input rounded-xl px-5 py-3.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200;
   }
 
-  .hospi-dark-section {
-    background-color: hsl(var(--hospi-dark));
-    color: hsl(var(--background));
+  .hospi-pill-input {
+    @apply bg-card rounded-full shadow-lg border-0 flex items-center p-2 pl-6;
   }
 
-  .hospi-lime-dot {
-    @apply w-2 h-2 rounded-full;
-    background-color: hsl(var(--hospi-lime));
+  .hospi-badge {
+    @apply inline-flex items-center gap-2 bg-card rounded-full px-4 py-2 text-sm shadow-md border;
+  }
+
+  .hospi-floating-badge {
+    @apply hospi-badge absolute;
+    animation: float 3s ease-in-out infinite;
   }
 
   .hospi-section-label {
-    @apply flex items-center gap-2 text-xs uppercase tracking-widest font-medium;
+    @apply inline-flex items-center gap-2 text-sm font-medium text-muted-foreground;
   }
 
-  .hospi-mega-heading {
-    font-size: clamp(3rem, 12vw, 10rem);
-    line-height: 0.95;
-    letter-spacing: -0.03em;
+  .hospi-coral-dot {
+    @apply w-2 h-2 rounded-full bg-primary;
   }
 }
 
@@ -189,11 +189,11 @@
   }
 
   .animate-slide-up-delayed {
-    animation: slideUp 0.6s ease-out 0.2s both;
+    animation: slideUp 0.6s ease-out 0.15s both;
   }
 
-  .animate-pulse-soft {
-    animation: pulseSoft 2s ease-in-out infinite;
+  .animate-slide-up-delayed-2 {
+    animation: slideUp 0.6s ease-out 0.3s both;
   }
 
   @keyframes fadeIn {
@@ -208,7 +208,7 @@
   @keyframes slideUp {
     from {
       opacity: 0;
-      transform: translateY(30px);
+      transform: translateY(20px);
     }
     to {
       opacity: 1;
@@ -216,12 +216,12 @@
     }
   }
 
-  @keyframes pulseSoft {
+  @keyframes float {
     0%, 100% {
-      opacity: 1;
+      transform: translateY(0);
     }
     50% {
-      opacity: 0.7;
+      transform: translateY(-8px);
     }
   }
 }
