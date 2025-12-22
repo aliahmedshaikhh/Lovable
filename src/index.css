@@ -2,32 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Hospi Healthcare Platform Design System */
+/* Hospi Healthcare Platform - Boldheart Inspired Design System */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
-    --foreground: 220 20% 10%;
+    --background: 40 20% 94%;
+    --foreground: 0 0% 8%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 20% 10%;
+    --card-foreground: 0 0% 8%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 10%;
+    --popover-foreground: 0 0% 8%;
 
-    --primary: 201 96% 32%;
+    --primary: 262 83% 58%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 168 76% 36%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 75 60% 50%;
+    --secondary-foreground: 0 0% 8%;
 
-    --muted: 210 20% 94%;
-    --muted-foreground: 220 10% 45%;
+    --muted: 40 15% 90%;
+    --muted-foreground: 0 0% 35%;
 
-    --accent: 201 80% 95%;
-    --accent-foreground: 201 96% 32%;
+    --accent: 262 60% 95%;
+    --accent-foreground: 262 83% 58%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
@@ -38,74 +38,78 @@
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
 
-    --border: 210 20% 88%;
-    --input: 210 20% 88%;
-    --ring: 201 96% 32%;
+    --border: 40 15% 85%;
+    --input: 40 15% 85%;
+    --ring: 262 83% 58%;
 
-    --radius: 0.75rem;
+    --radius: 0.5rem;
 
     /* Hospi specific tokens */
-    --hospi-gradient-start: 201 96% 32%;
-    --hospi-gradient-end: 168 76% 36%;
-    --hospi-glow: 201 96% 32%;
+    --hospi-gradient-start: 262 83% 58%;
+    --hospi-gradient-end: 280 70% 50%;
+    --hospi-glow: 262 83% 58%;
+    --hospi-dark: 0 0% 12%;
+    --hospi-lime: 75 60% 50%;
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 220 20% 10%;
-    --sidebar-primary: 201 96% 32%;
+    --sidebar-foreground: 0 0% 8%;
+    --sidebar-primary: 262 83% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 201 80% 95%;
-    --sidebar-accent-foreground: 201 96% 32%;
-    --sidebar-border: 210 20% 88%;
-    --sidebar-ring: 201 96% 32%;
+    --sidebar-accent: 262 60% 95%;
+    --sidebar-accent-foreground: 262 83% 58%;
+    --sidebar-border: 40 15% 85%;
+    --sidebar-ring: 262 83% 58%;
   }
 
   .dark {
-    --background: 220 25% 8%;
-    --foreground: 210 20% 98%;
+    --background: 0 0% 8%;
+    --foreground: 40 20% 94%;
 
-    --card: 220 25% 12%;
-    --card-foreground: 210 20% 98%;
+    --card: 0 0% 12%;
+    --card-foreground: 40 20% 94%;
 
-    --popover: 220 25% 12%;
-    --popover-foreground: 210 20% 98%;
+    --popover: 0 0% 12%;
+    --popover-foreground: 40 20% 94%;
 
-    --primary: 201 96% 50%;
-    --primary-foreground: 220 25% 8%;
+    --primary: 262 83% 65%;
+    --primary-foreground: 0 0% 8%;
 
-    --secondary: 168 76% 46%;
-    --secondary-foreground: 220 25% 8%;
+    --secondary: 75 60% 55%;
+    --secondary-foreground: 0 0% 8%;
 
-    --muted: 220 25% 18%;
-    --muted-foreground: 210 15% 60%;
+    --muted: 0 0% 18%;
+    --muted-foreground: 40 15% 60%;
 
-    --accent: 201 60% 20%;
-    --accent-foreground: 201 96% 70%;
+    --accent: 262 50% 20%;
+    --accent-foreground: 262 83% 75%;
 
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 100%;
 
     --success: 142 70% 45%;
-    --success-foreground: 220 25% 8%;
+    --success-foreground: 0 0% 8%;
 
     --warning: 38 92% 55%;
-    --warning-foreground: 220 25% 8%;
+    --warning-foreground: 0 0% 8%;
 
-    --border: 220 20% 20%;
-    --input: 220 20% 20%;
-    --ring: 201 96% 50%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 262 83% 65%;
 
-    --hospi-gradient-start: 201 96% 50%;
-    --hospi-gradient-end: 168 76% 46%;
-    --hospi-glow: 201 96% 50%;
+    --hospi-gradient-start: 262 83% 65%;
+    --hospi-gradient-end: 280 70% 55%;
+    --hospi-glow: 262 83% 65%;
+    --hospi-dark: 0 0% 8%;
+    --hospi-lime: 75 60% 55%;
 
-    --sidebar-background: 220 25% 10%;
-    --sidebar-foreground: 210 20% 98%;
-    --sidebar-primary: 201 96% 50%;
-    --sidebar-primary-foreground: 220 25% 8%;
-    --sidebar-accent: 201 60% 20%;
-    --sidebar-accent-foreground: 201 96% 70%;
-    --sidebar-border: 220 20% 20%;
-    --sidebar-ring: 201 96% 50%;
+    --sidebar-background: 0 0% 10%;
+    --sidebar-foreground: 40 20% 94%;
+    --sidebar-primary: 262 83% 65%;
+    --sidebar-primary-foreground: 0 0% 8%;
+    --sidebar-accent: 262 50% 20%;
+    --sidebar-accent-foreground: 262 83% 75%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 262 83% 65%;
   }
 }
 
@@ -116,11 +120,13 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Instrument Sans', sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 }
 
@@ -141,25 +147,49 @@
   }
 
   .hospi-card:hover {
-    @apply shadow-md;
+    @apply shadow-lg -translate-y-1;
   }
 
   .hospi-glow {
-    box-shadow: 0 0 40px hsl(var(--hospi-glow) / 0.15);
+    box-shadow: 0 0 60px hsl(var(--hospi-glow) / 0.2);
   }
 
   .hospi-input {
-    @apply bg-background border border-input rounded-lg px-4 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200;
+    @apply bg-background border border-input rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200;
+  }
+
+  .hospi-dark-section {
+    background-color: hsl(var(--hospi-dark));
+    color: hsl(var(--background));
+  }
+
+  .hospi-lime-dot {
+    @apply w-2 h-2 rounded-full;
+    background-color: hsl(var(--hospi-lime));
+  }
+
+  .hospi-section-label {
+    @apply flex items-center gap-2 text-xs uppercase tracking-widest font-medium;
+  }
+
+  .hospi-mega-heading {
+    font-size: clamp(3rem, 12vw, 10rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
   }
 }
 
 @layer utilities {
   .animate-fade-in {
-    animation: fadeIn 0.5s ease-out;
+    animation: fadeIn 0.6s ease-out;
   }
 
   .animate-slide-up {
-    animation: slideUp 0.5s ease-out;
+    animation: slideUp 0.6s ease-out;
+  }
+
+  .animate-slide-up-delayed {
+    animation: slideUp 0.6s ease-out 0.2s both;
   }
 
   .animate-pulse-soft {
@@ -178,7 +208,7 @@
   @keyframes slideUp {
     from {
       opacity: 0;
-      transform: translateY(20px);
+      transform: translateY(30px);
     }
     to {
       opacity: 1;
