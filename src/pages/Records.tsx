@@ -171,7 +171,15 @@ export default function Records() {
     return fileName.toLowerCase().endsWith('.pdf');
   };
 
-  const parseRecordWithAI = async (recordId: string, fileUrl: string) => {
+  // Extract storage path from public URL
+  const getStoragePathFromUrl = (fileUrl: string | null) => {
+    if (!fileUrl) return null;
+    // URL format: https://{project}.supabase.co/storage/v1/object/public/medical-records/{path}
+    const match = fileUrl.match(/\/medical-records\/(.+)$/);
+    return match ? match[1] : null;
+  };
+
+  const parseRecordWithAI = async (recordId: string, filePath: string) => {
     setParsingRecord(recordId);
     
     try {
@@ -183,7 +191,7 @@ export default function Records() {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           },
-          body: JSON.stringify({ recordId, imageUrl: fileUrl }),
+          body: JSON.stringify({ recordId, filePath }),
         }
       );
 
@@ -228,21 +236,22 @@ export default function Records() {
     try {
       let fileUrl = null;
       let fileName = null;
+      let storagePath = null;
 
       // Upload file if provided
       if (uploadForm.file) {
         const fileExt = uploadForm.file.name.split('.').pop();
-        const filePath = `${user.id}/${Date.now()}.${fileExt}`;
+        storagePath = `${user.id}/${Date.now()}.${fileExt}`;
 
         const { error: uploadError } = await supabase.storage
           .from('medical-records')
-          .upload(filePath, uploadForm.file);
+          .upload(storagePath, uploadForm.file);
 
         if (uploadError) throw uploadError;
 
         const { data: urlData } = supabase.storage
           .from('medical-records')
-          .getPublicUrl(filePath);
+          .getPublicUrl(storagePath);
 
         fileUrl = urlData.publicUrl;
         fileName = uploadForm.file.name;
@@ -275,11 +284,11 @@ export default function Records() {
       fetchRecords();
 
       // Auto-parse if it's an image file
-      if (fileUrl && fileName && (isImageFile(fileName) || isPdfFile(fileName))) {
+      if (storagePath && fileName && (isImageFile(fileName) || isPdfFile(fileName))) {
         toast.info('Analyzing document with AI...', { duration: 2000 });
         // Small delay to let the UI update
         setTimeout(() => {
-          parseRecordWithAI(insertedRecord.id, fileUrl);
+          parseRecordWithAI(insertedRecord.id, storagePath);
         }, 500);
       }
     } catch (error: any) {
@@ -765,7 +774,14 @@ export default function Records() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => parseRecordWithAI(record.id, record.file_url!)}
+                        onClick={() => {
+                          const storagePath = getStoragePathFromUrl(record.file_url);
+                          if (storagePath) {
+                            parseRecordWithAI(record.id, storagePath);
+                          } else {
+                            toast.error('Unable to locate file for analysis');
+                          }
+                        }}
                         disabled={parsingRecord === record.id}
                       >
                         {parsingRecord === record.id ? (
