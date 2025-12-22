@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -41,31 +42,58 @@ serve(async (req) => {
   }
 
   try {
-    const { imageUrl, recordId } = await req.json();
+    const { imageUrl, recordId, filePath } = await req.json();
 
-    if (!imageUrl) {
+    if (!imageUrl && !filePath) {
       return new Response(
-        JSON.stringify({ error: 'Image URL is required' }),
+        JSON.stringify({ error: 'Image URL or file path is required' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    console.log(`Parsing medical record: ${recordId}, image: ${imageUrl}`);
+    console.log(`Parsing medical record: ${recordId}, image: ${imageUrl || filePath}`);
 
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     if (!LOVABLE_API_KEY) {
       throw new Error('LOVABLE_API_KEY is not configured');
     }
 
-    // Fetch the image and convert to base64
-    const imageResponse = await fetch(imageUrl);
-    if (!imageResponse.ok) {
-      throw new Error(`Failed to fetch image: ${imageResponse.status}`);
+    let imageBuffer: ArrayBuffer;
+    let mimeType = 'image/jpeg';
+
+    // If we have a file path, use Supabase admin client to download from private bucket
+    if (filePath) {
+      const supabaseAdmin = createClient(
+        Deno.env.get('SUPABASE_URL') ?? '',
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+        { auth: { autoRefreshToken: false, persistSession: false } }
+      );
+
+      console.log(`Downloading from private bucket: ${filePath}`);
+      
+      const { data, error } = await supabaseAdmin.storage
+        .from('medical-records')
+        .download(filePath);
+
+      if (error) {
+        console.error('Storage download error:', error);
+        throw new Error(`Failed to download file: ${error.message}`);
+      }
+
+      imageBuffer = await data.arrayBuffer();
+      mimeType = data.type || 'image/jpeg';
+    } else {
+      // Fallback to fetching from URL (for public URLs)
+      const imageResponse = await fetch(imageUrl);
+      if (!imageResponse.ok) {
+        throw new Error(`Failed to fetch image: ${imageResponse.status}`);
+      }
+      
+      imageBuffer = await imageResponse.arrayBuffer();
+      mimeType = imageResponse.headers.get('content-type') || 'image/jpeg';
     }
     
-    const imageBuffer = await imageResponse.arrayBuffer();
     const base64Image = btoa(String.fromCharCode(...new Uint8Array(imageBuffer)));
-    const mimeType = imageResponse.headers.get('content-type') || 'image/jpeg';
 
     console.log(`Image fetched, size: ${imageBuffer.byteLength} bytes, type: ${mimeType}`);
 
