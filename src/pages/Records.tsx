@@ -97,7 +97,7 @@ export default function Records() {
         .order('created_at', { ascending: false });
 
       if (filterType !== 'all') {
-        query = query.eq('record_type', filterType);
+        query = query.eq('record_type', filterType as RecordType);
       }
 
       if (searchQuery) {
