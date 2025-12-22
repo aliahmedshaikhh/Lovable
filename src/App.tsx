@@ -10,6 +10,12 @@ import Dashboard from "./pages/Dashboard";
 import Records from "./pages/Records";
 import Profile from "./pages/Profile";
 import Sharing from "./pages/Sharing";
+import HospitalAuth from "./pages/hospital/HospitalAuth";
+import HospitalPending from "./pages/hospital/HospitalPending";
+import HospitalDashboard from "./pages/hospital/HospitalDashboard";
+import FindPatients from "./pages/hospital/FindPatients";
+import HospitalRequests from "./pages/hospital/HospitalRequests";
+import HospitalSettings from "./pages/hospital/HospitalSettings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +34,12 @@ const App = () => (
             <Route path="/dashboard/records" element={<Records />} />
             <Route path="/dashboard/profile" element={<Profile />} />
             <Route path="/dashboard/sharing" element={<Sharing />} />
+            <Route path="/hospital/auth" element={<HospitalAuth />} />
+            <Route path="/hospital/pending" element={<HospitalPending />} />
+            <Route path="/hospital/dashboard" element={<HospitalDashboard />} />
+            <Route path="/hospital/patients" element={<FindPatients />} />
+            <Route path="/hospital/requests" element={<HospitalRequests />} />
+            <Route path="/hospital/settings" element={<HospitalSettings />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

@@ -61,6 +61,119 @@ export type Database = {
           },
         ]
       }
+      data_requests: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          hospital_user_id: string
+          id: string
+          patient_user_id: string
+          permission: Database["public"]["Enums"]["permission_type"]
+          reason: string
+          record_id: string | null
+          responded_at: string | null
+          status: Database["public"]["Enums"]["request_status"]
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          hospital_user_id: string
+          id?: string
+          patient_user_id: string
+          permission?: Database["public"]["Enums"]["permission_type"]
+          reason: string
+          record_id?: string | null
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          hospital_user_id?: string
+          id?: string
+          patient_user_id?: string
+          permission?: Database["public"]["Enums"]["permission_type"]
+          reason?: string
+          record_id?: string | null
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "data_requests_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "medical_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hospital_profiles: {
+        Row: {
+          address: string | null
+          approval_status: Database["public"]["Enums"]["approval_status"]
+          approved_at: string | null
+          approved_by: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          departments: string[] | null
+          description: string | null
+          email: string | null
+          hospital_name: string
+          id: string
+          logo_url: string | null
+          phone: string | null
+          registration_number: string | null
+          rejection_reason: string | null
+          updated_at: string
+          user_id: string
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          approval_status?: Database["public"]["Enums"]["approval_status"]
+          approved_at?: string | null
+          approved_by?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          departments?: string[] | null
+          description?: string | null
+          email?: string | null
+          hospital_name: string
+          id?: string
+          logo_url?: string | null
+          phone?: string | null
+          registration_number?: string | null
+          rejection_reason?: string | null
+          updated_at?: string
+          user_id: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          approval_status?: Database["public"]["Enums"]["approval_status"]
+          approved_at?: string | null
+          approved_by?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          departments?: string[] | null
+          description?: string | null
+          email?: string | null
+          hospital_name?: string
+          id?: string
+          logo_url?: string | null
+          phone?: string | null
+          registration_number?: string | null
+          rejection_reason?: string | null
+          updated_at?: string
+          user_id?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       medical_records: {
         Row: {
           ai_summary: string | null
@@ -160,16 +273,50 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_user_role: {
+        Args: { _user_id: string }
+        Returns: Database["public"]["Enums"]["app_role"]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
+      app_role: "patient" | "hospital" | "admin"
+      approval_status: "pending" | "approved" | "rejected"
       permission_type: "view" | "download" | "edit"
       record_type: "lab" | "imaging" | "prescription" | "notes" | "other"
+      request_status: "pending" | "approved" | "rejected" | "expired"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -297,8 +444,11 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["patient", "hospital", "admin"],
+      approval_status: ["pending", "approved", "rejected"],
       permission_type: ["view", "download", "edit"],
       record_type: ["lab", "imaging", "prescription", "notes", "other"],
+      request_status: ["pending", "approved", "rejected", "expired"],
     },
   },
 } as const
