@@ -17,6 +17,7 @@ import HospitalDashboard from "./pages/hospital/HospitalDashboard";
 import FindPatients from "./pages/hospital/FindPatients";
 import HospitalRequests from "./pages/hospital/HospitalRequests";
 import HospitalSettings from "./pages/hospital/HospitalSettings";
+import AdminAuth from "./pages/admin/AdminAuth";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import UserManagement from "./pages/admin/UserManagement";
 import HospitalApprovals from "./pages/admin/HospitalApprovals";
@@ -47,6 +48,7 @@ const App = () => (
             <Route path="/hospital/patients" element={<FindPatients />} />
             <Route path="/hospital/requests" element={<HospitalRequests />} />
             <Route path="/hospital/settings" element={<HospitalSettings />} />
+            <Route path="/sudo" element={<AdminAuth />} />
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<UserManagement />} />
             <Route path="/admin/hospitals" element={<HospitalApprovals />} />
