@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -56,6 +57,7 @@ interface UserProfile {
 }
 
 export default function UserManagement() {
+  const { user } = useAuth();
   const { toast } = useToast();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -128,69 +130,59 @@ export default function UserManagement() {
     setProcessing(true);
     try {
       if (selectedUser.role_id) {
-        // Update existing role
         const { error } = await supabase
           .from('user_roles')
           .update({ role: newRole })
           .eq('id', selectedUser.role_id);
-
         if (error) throw error;
       } else {
-        // Insert new role
         const { error } = await supabase
           .from('user_roles')
-          .insert({
-            user_id: selectedUser.user_id,
-            role: newRole,
-          });
-
+          .insert({ user_id: selectedUser.user_id, role: newRole });
         if (error) throw error;
       }
 
-      toast({
-        title: 'Role Updated',
-        description: `${selectedUser.full_name || 'User'}'s role has been changed to ${newRole}.`,
+      // Log audit action
+      await supabase.from('admin_audit_logs').insert({
+        admin_user_id: user!.id,
+        action: 'role_changed',
+        target_type: 'user',
+        target_id: selectedUser.user_id,
+        details: { name: selectedUser.full_name, new_role: newRole, old_role: selectedUser.role },
       });
 
+      toast({ title: 'Role Updated', description: `${selectedUser.full_name || 'User'}'s role has been changed to ${newRole}.` });
       fetchUsers();
       setRoleDialogOpen(false);
     } catch (error) {
       console.error('Error updating role:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to update user role.',
-        variant: 'destructive',
-      });
+      toast({ title: 'Error', description: 'Failed to update user role.', variant: 'destructive' });
     } finally {
       setProcessing(false);
     }
   };
 
-  const handleRemoveRole = async (user: UserProfile) => {
-    if (!user.role_id) return;
+  const handleRemoveRole = async (userToRemove: UserProfile) => {
+    if (!userToRemove.role_id) return;
 
     setProcessing(true);
     try {
-      const { error } = await supabase
-        .from('user_roles')
-        .delete()
-        .eq('id', user.role_id);
-
+      const { error } = await supabase.from('user_roles').delete().eq('id', userToRemove.role_id);
       if (error) throw error;
 
-      toast({
-        title: 'Role Removed',
-        description: `${user.full_name || 'User'}'s role has been removed. They are now a patient.`,
+      await supabase.from('admin_audit_logs').insert({
+        admin_user_id: user!.id,
+        action: 'role_removed',
+        target_type: 'user',
+        target_id: userToRemove.user_id,
+        details: { name: userToRemove.full_name, removed_role: userToRemove.role },
       });
 
+      toast({ title: 'Role Removed', description: `${userToRemove.full_name || 'User'}'s role has been removed.` });
       fetchUsers();
     } catch (error) {
       console.error('Error removing role:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to remove user role.',
-        variant: 'destructive',
-      });
+      toast({ title: 'Error', description: 'Failed to remove user role.', variant: 'destructive' });
     } finally {
       setProcessing(false);
     }

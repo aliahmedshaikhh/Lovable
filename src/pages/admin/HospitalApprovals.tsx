@@ -104,6 +104,15 @@ export default function HospitalApprovals() {
 
       if (error) throw error;
 
+      // Log audit action
+      await supabase.from('admin_audit_logs').insert({
+        admin_user_id: user!.id,
+        action: 'hospital_approved',
+        target_type: 'hospital',
+        target_id: hospital.id,
+        details: { hospital_name: hospital.hospital_name },
+      });
+
       toast({
         title: 'Hospital Approved',
         description: `${hospital.hospital_name} has been approved.`,
@@ -137,6 +146,15 @@ export default function HospitalApprovals() {
         .eq('id', selectedHospital.id);
 
       if (error) throw error;
+
+      // Log audit action
+      await supabase.from('admin_audit_logs').insert({
+        admin_user_id: user!.id,
+        action: 'hospital_rejected',
+        target_type: 'hospital',
+        target_id: selectedHospital.id,
+        details: { hospital_name: selectedHospital.hospital_name, reason: rejectionReason },
+      });
 
       toast({
         title: 'Hospital Rejected',

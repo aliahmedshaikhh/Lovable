@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard";
 import Records from "./pages/Records";
 import Profile from "./pages/Profile";
 import Sharing from "./pages/Sharing";
+import Notifications from "./pages/Notifications";
 import HospitalAuth from "./pages/hospital/HospitalAuth";
 import HospitalPending from "./pages/hospital/HospitalPending";
 import HospitalDashboard from "./pages/hospital/HospitalDashboard";
@@ -20,6 +21,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import UserManagement from "./pages/admin/UserManagement";
 import HospitalApprovals from "./pages/admin/HospitalApprovals";
 import Analytics from "./pages/admin/Analytics";
+import AuditLogs from "./pages/admin/AuditLogs";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,6 +40,7 @@ const App = () => (
             <Route path="/dashboard/records" element={<Records />} />
             <Route path="/dashboard/profile" element={<Profile />} />
             <Route path="/dashboard/sharing" element={<Sharing />} />
+            <Route path="/dashboard/notifications" element={<Notifications />} />
             <Route path="/hospital/auth" element={<HospitalAuth />} />
             <Route path="/hospital/pending" element={<HospitalPending />} />
             <Route path="/hospital/dashboard" element={<HospitalDashboard />} />
@@ -48,6 +51,7 @@ const App = () => (
             <Route path="/admin/users" element={<UserManagement />} />
             <Route path="/admin/hospitals" element={<HospitalApprovals />} />
             <Route path="/admin/analytics" element={<Analytics />} />
+            <Route path="/admin/logs" element={<AuditLogs />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

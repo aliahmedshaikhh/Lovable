@@ -17,6 +17,7 @@ import {
   Users,
   Building2,
   BarChart3,
+  History,
   LogOut,
   Menu,
   X,
@@ -33,6 +34,7 @@ const navItems = [
   { icon: Users, label: 'User Management', href: '/admin/users' },
   { icon: Building2, label: 'Hospital Approvals', href: '/admin/hospitals' },
   { icon: BarChart3, label: 'Analytics', href: '/admin/analytics' },
+  { icon: History, label: 'Audit Logs', href: '/admin/logs' },
 ];
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
