@@ -13,6 +13,12 @@ export default function Index() {
             <span className="font-display font-bold text-xl hospi-gradient-text">Hospi</span>
           </div>
           <div className="flex items-center gap-4">
+            <Link to="/admin/dashboard">
+              <Button variant="ghost" size="sm">
+                <Shield className="w-4 h-4 mr-1" />
+                Admin
+              </Button>
+            </Link>
             <Link to="/hospital/auth">
               <Button variant="ghost">Hospital Portal</Button>
             </Link>
