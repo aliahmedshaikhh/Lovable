@@ -47,7 +47,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate('/auth');
+      navigate('/sudo');
     } else if (user) {
       checkAdminRole();
     }
@@ -63,7 +63,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       if (error) throw error;
 
       if (!data) {
-        navigate('/');
+        navigate('/sudo');
         return;
       }
 
