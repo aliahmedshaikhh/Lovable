@@ -1,1 +1,7 @@
 project_id = "wtmzeqeplmjpasumuzpd"
+
+[functions.summarize-record]
+verify_jwt = false
+
+[functions.parse-medical-record]
+verify_jwt = false
