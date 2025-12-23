@@ -139,7 +139,7 @@ export default function Sharing() {
 
       const { error } = await supabase.from('access_logs').insert({
         user_id: user.id,
-        record_id: shareForm.record_id || null,
+        record_id: shareForm.record_id === 'all' ? null : shareForm.record_id || null,
         accessor_email: shareForm.email,
         action: 'share_granted',
         permission: shareForm.permission,
@@ -252,7 +252,7 @@ export default function Sharing() {
                       <SelectValue placeholder="All records" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All Records</SelectItem>
+                      <SelectItem value="all">All Records</SelectItem>
                       {records.map((record) => (
                         <SelectItem key={record.id} value={record.id}>
                           {record.title}
