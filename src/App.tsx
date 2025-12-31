@@ -44,6 +44,7 @@ import InsuranceClaimsManagement from "./pages/insurance/InsuranceClaimsManageme
 import InsuranceRequests from "./pages/insurance/InsuranceRequests";
 import InsuranceAuditLogs from "./pages/insurance/InsuranceAuditLogs";
 import InsuranceSettings from "./pages/insurance/InsuranceSettings";
+import InsuranceAnalytics from "./pages/insurance/InsuranceAnalytics";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -93,6 +94,7 @@ const App = () => (
               <Route path="/insurance/pending" element={<InsurancePending />} />
               <Route path="/insurance/dashboard" element={<InsuranceDashboard />} />
               <Route path="/insurance/claims" element={<InsuranceClaimsManagement />} />
+              <Route path="/insurance/analytics" element={<InsuranceAnalytics />} />
               <Route path="/insurance/requests" element={<InsuranceRequests />} />
               <Route path="/insurance/audit-logs" element={<InsuranceAuditLogs />} />
               <Route path="/insurance/settings" element={<InsuranceSettings />} />
