@@ -23,21 +23,24 @@ interface HospitalProfile {
   description: string;
 }
 
+// Default dummy data for the hospital profile
+const defaultProfile: HospitalProfile = {
+  hospital_name: 'Test General Hospital',
+  registration_number: 'TEST-HOSP-001',
+  address: '123 Medical Center Drive',
+  city: 'New York',
+  country: 'United States',
+  phone: '+1-555-0200',
+  email: 'contact@testgeneral.hospital',
+  website: 'https://www.testgeneralhospital.com',
+  description: 'A leading healthcare facility providing comprehensive medical services including cardiology, neurology, orthopedics, and emergency care. Our state-of-the-art facilities and dedicated staff ensure the highest quality patient care.',
+};
+
 export default function HospitalSettings() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [profile, setProfile] = useState<HospitalProfile>({
-    hospital_name: '',
-    registration_number: '',
-    address: '',
-    city: '',
-    country: '',
-    phone: '',
-    email: '',
-    website: '',
-    description: '',
-  });
+  const [profile, setProfile] = useState<HospitalProfile>(defaultProfile);
 
   useEffect(() => {
     if (user) {
@@ -57,20 +60,21 @@ export default function HospitalSettings() {
 
       if (data) {
         setProfile({
-          hospital_name: data.hospital_name || '',
-          registration_number: data.registration_number || '',
-          address: data.address || '',
-          city: data.city || '',
-          country: data.country || '',
-          phone: data.phone || '',
-          email: data.email || '',
-          website: data.website || '',
-          description: data.description || '',
+          hospital_name: data.hospital_name || defaultProfile.hospital_name,
+          registration_number: data.registration_number || defaultProfile.registration_number,
+          address: data.address || defaultProfile.address,
+          city: data.city || defaultProfile.city,
+          country: data.country || defaultProfile.country,
+          phone: data.phone || defaultProfile.phone,
+          email: data.email || defaultProfile.email,
+          website: data.website || defaultProfile.website,
+          description: data.description || defaultProfile.description,
         });
       }
+      // If no data, keep the default profile
     } catch (error) {
       console.error('Error fetching profile:', error);
-      toast.error('Failed to load profile');
+      // Keep default profile on error
     } finally {
       setLoading(false);
     }

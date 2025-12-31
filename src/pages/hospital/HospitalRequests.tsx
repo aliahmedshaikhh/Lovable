@@ -47,6 +47,80 @@ const permissionLabels = {
   edit: 'Full Access',
 };
 
+// Dummy data requests
+const dummyRequests: DataRequest[] = [
+  {
+    id: 'req1',
+    patient_user_id: 'p1',
+    patient_name: 'John Smith',
+    permission: 'view',
+    reason: 'Routine follow-up appointment scheduled for cardiac evaluation',
+    status: 'approved',
+    created_at: '2025-12-28T10:30:00Z',
+    expires_at: '2026-01-28T10:30:00Z',
+  },
+  {
+    id: 'req2',
+    patient_user_id: 'p2',
+    patient_name: 'Sarah Johnson',
+    permission: 'download',
+    reason: 'Pre-operative assessment for knee replacement surgery',
+    status: 'pending',
+    created_at: '2025-12-30T14:20:00Z',
+    expires_at: null,
+  },
+  {
+    id: 'req3',
+    patient_user_id: 'p3',
+    patient_name: 'Michael Brown',
+    permission: 'view',
+    reason: 'Second opinion consultation for chronic pain management',
+    status: 'approved',
+    created_at: '2025-12-25T09:15:00Z',
+    expires_at: '2026-01-25T09:15:00Z',
+  },
+  {
+    id: 'req4',
+    patient_user_id: 'p4',
+    patient_name: 'Emily Davis',
+    permission: 'edit',
+    reason: 'Emergency treatment - patient admitted via ER',
+    status: 'approved',
+    created_at: '2025-12-29T22:45:00Z',
+    expires_at: '2026-01-05T22:45:00Z',
+  },
+  {
+    id: 'req5',
+    patient_user_id: 'p5',
+    patient_name: 'Robert Wilson',
+    permission: 'view',
+    reason: 'Insurance verification for elective procedure',
+    status: 'rejected',
+    created_at: '2025-12-20T11:00:00Z',
+    expires_at: null,
+  },
+  {
+    id: 'req6',
+    patient_user_id: 'p6',
+    patient_name: 'Jennifer Martinez',
+    permission: 'download',
+    reason: 'Transfer of care - patient relocating to our facility',
+    status: 'pending',
+    created_at: '2025-12-31T08:30:00Z',
+    expires_at: null,
+  },
+  {
+    id: 'req7',
+    patient_user_id: 'p7',
+    patient_name: 'David Lee',
+    permission: 'view',
+    reason: 'Annual physical examination records review',
+    status: 'approved',
+    created_at: '2025-12-15T16:00:00Z',
+    expires_at: '2025-12-22T16:00:00Z', // Expired
+  },
+];
+
 export default function HospitalRequests() {
   const { user } = useAuth();
   const [requests, setRequests] = useState<DataRequest[]>([]);
@@ -75,6 +149,17 @@ export default function HospitalRequests() {
 
       if (error) throw error;
 
+      // If no real data, use dummy data
+      if (!data || data.length === 0) {
+        let filteredDummy = dummyRequests;
+        if (filterStatus !== 'all') {
+          filteredDummy = dummyRequests.filter(r => r.status === filterStatus);
+        }
+        setRequests(filteredDummy);
+        setLoading(false);
+        return;
+      }
+
       // Fetch patient names
       const requestsWithNames: DataRequest[] = [];
       if (data) {
@@ -101,7 +186,12 @@ export default function HospitalRequests() {
       setRequests(requestsWithNames);
     } catch (error) {
       console.error('Error fetching requests:', error);
-      toast.error('Failed to load requests');
+      // Use dummy data on error
+      let filteredDummy = dummyRequests;
+      if (filterStatus !== 'all') {
+        filteredDummy = dummyRequests.filter(r => r.status === filterStatus);
+      }
+      setRequests(filteredDummy);
     } finally {
       setLoading(false);
     }
