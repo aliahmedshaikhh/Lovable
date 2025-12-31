@@ -337,22 +337,22 @@ export default function InsuranceAnalytics() {
               </div>
 
               {/* Claims by Category */}
-              <div className="grid gap-6 lg:grid-cols-3">
+              <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3">
                 <Card className="hospi-card">
-                  <CardHeader>
-                    <CardTitle className="text-lg font-display">Claims by Category</CardTitle>
-                    <CardDescription>Distribution of claim types</CardDescription>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base sm:text-lg font-display">Claims by Category</CardTitle>
+                    <CardDescription className="text-xs sm:text-sm">Distribution of claim types</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="h-64">
+                    <div className="h-48 sm:h-56">
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                           <Pie
                             data={claimCategoryData}
                             cx="50%"
                             cy="50%"
-                            innerRadius={60}
-                            outerRadius={90}
+                            innerRadius={45}
+                            outerRadius={70}
                             paddingAngle={2}
                             dataKey="value"
                           >
@@ -365,18 +365,21 @@ export default function InsuranceAnalytics() {
                               backgroundColor: 'hsl(var(--card))',
                               border: '1px solid hsl(var(--border))',
                               borderRadius: '8px',
+                              fontSize: '12px',
                             }}
                             formatter={(value: number) => [`${value}%`, 'Share']}
                           />
                         </PieChart>
                       </ResponsiveContainer>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 mt-4">
+                    <div className="space-y-2 mt-4">
                       {claimCategoryData.map((item) => (
-                        <div key={item.name} className="flex items-center gap-2 text-sm">
-                          <span className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-                          <span className="text-muted-foreground">{item.name}</span>
-                          <span className="ml-auto font-medium">{item.value}%</span>
+                        <div key={item.name} className="flex items-center justify-between text-xs sm:text-sm">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                            <span className="text-muted-foreground truncate">{item.name}</span>
+                          </div>
+                          <span className="font-medium ml-2">{item.value}%</span>
                         </div>
                       ))}
                     </div>
@@ -384,25 +387,26 @@ export default function InsuranceAnalytics() {
                 </Card>
 
                 <Card className="hospi-card lg:col-span-2">
-                  <CardHeader>
-                    <CardTitle className="text-lg font-display">Regional Performance</CardTitle>
-                    <CardDescription>Claims and amounts by region</CardDescription>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base sm:text-lg font-display">Regional Performance</CardTitle>
+                    <CardDescription className="text-xs sm:text-sm">Claims and amounts by region</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="h-72">
+                    <div className="h-56 sm:h-72 -ml-2">
                       <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={regionData} layout="vertical">
-                          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted))" />
-                          <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                          <YAxis type="category" dataKey="region" stroke="hsl(var(--muted-foreground))" fontSize={12} width={60} />
+                        <BarChart data={regionData} layout="vertical" margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
+                          <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={10} tickLine={false} />
+                          <YAxis type="category" dataKey="region" stroke="hsl(var(--muted-foreground))" fontSize={10} width={50} tickLine={false} />
                           <Tooltip
                             contentStyle={{
                               backgroundColor: 'hsl(var(--card))',
                               border: '1px solid hsl(var(--border))',
                               borderRadius: '8px',
+                              fontSize: '12px',
                             }}
                           />
-                          <Legend />
+                          <Legend wrapperStyle={{ fontSize: '12px' }} />
                           <Bar dataKey="claims" fill="hsl(217, 91%, 60%)" name="Claims" radius={[0, 4, 4, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
