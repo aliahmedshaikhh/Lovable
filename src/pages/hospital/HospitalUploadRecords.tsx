@@ -77,6 +77,11 @@ const mockPatients: PatientSearchResult[] = [
   { id: '1', name: 'John Smith', email: 'john.smith@email.com', dob: '1985-03-15', hospiId: 'HSP-001234' },
   { id: '2', name: 'Sarah Johnson', email: 'sarah.j@email.com', dob: '1990-07-22', hospiId: 'HSP-001235' },
   { id: '3', name: 'Michael Brown', email: 'michael.b@email.com', dob: '1978-11-08', hospiId: 'HSP-001236' },
+  { id: '4', name: 'Emily Davis', email: 'emily.d@email.com', dob: '1995-02-14', hospiId: 'HSP-001237' },
+  { id: '5', name: 'Robert Wilson', email: 'robert.w@email.com', dob: '1982-09-30', hospiId: 'HSP-001238' },
+  { id: '6', name: 'Jennifer Martinez', email: 'jennifer.m@email.com', dob: '1988-05-20', hospiId: 'HSP-001239' },
+  { id: '7', name: 'David Lee', email: 'david.l@email.com', dob: '1975-12-03', hospiId: 'HSP-001240' },
+  { id: '8', name: 'Lisa Anderson', email: 'lisa.a@email.com', dob: '1992-08-17', hospiId: 'HSP-001241' },
 ];
 
 export default function HospitalUploadRecords() {
