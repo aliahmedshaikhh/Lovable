@@ -705,7 +705,11 @@ export default function Records() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {records.map((record) => (
-              <Card key={record.id} className="hospi-card group">
+              <Card 
+                key={record.id} 
+                className="hospi-card group cursor-pointer hover:shadow-lg transition-shadow"
+                onClick={() => navigate(`/dashboard/records/${record.id}`)}
+              >
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
@@ -757,15 +761,23 @@ export default function Records() {
                     {new Date(record.created_at).toLocaleDateString()}
                   </div>
 
-                  <div className="flex items-center gap-2 pt-2 border-t flex-wrap">
+                  <div className="flex items-center gap-2 pt-2 border-t flex-wrap" onClick={(e) => e.stopPropagation()}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => navigate(`/dashboard/records/${record.id}`)}
+                    >
+                      <Eye className="w-4 h-4 mr-1" />
+                      Details
+                    </Button>
                     {record.file_url && (
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => window.open(record.file_url!, '_blank')}
                       >
-                        <Eye className="w-4 h-4 mr-1" />
-                        View
+                        <FileText className="w-4 h-4 mr-1" />
+                        File
                       </Button>
                     )}
 
