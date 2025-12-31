@@ -21,6 +21,9 @@ import {
   Shield,
   Image as ImageIcon,
   FileIcon,
+  Users,
+  Heart,
+  Droplets,
 } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -34,6 +37,17 @@ interface MedicalRecord {
   ai_summary: string | null;
   created_at: string;
   user_id: string;
+  family_member_id: string | null;
+}
+
+interface FamilyMember {
+  id: string;
+  full_name: string;
+  relationship: string;
+  date_of_birth: string | null;
+  gender: string | null;
+  blood_type: string | null;
+  allergies: string[] | null;
 }
 
 interface PhysicianComment {
@@ -65,6 +79,7 @@ export default function PhysicianRecordView() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [record, setRecord] = useState<MedicalRecord | null>(null);
+  const [familyMember, setFamilyMember] = useState<FamilyMember | null>(null);
   const [comments, setComments] = useState<PhysicianComment[]>([]);
   const [profile, setProfile] = useState<PhysicianProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -108,7 +123,18 @@ export default function PhysicianRecordView() {
         .single();
 
       if (recordError) throw recordError;
-      setRecord(recordData);
+      setRecord(recordData as MedicalRecord);
+
+      // Fetch family member details if this is a family record
+      if (recordData.family_member_id) {
+        const { data: familyData } = await supabase
+          .from('family_members')
+          .select('id, full_name, relationship, date_of_birth, gender, blood_type, allergies')
+          .eq('id', recordData.family_member_id)
+          .single();
+
+        setFamilyMember(familyData);
+      }
 
       // Fetch comments
       const { data: commentsData } = await supabase
@@ -238,7 +264,78 @@ export default function PhysicianRecordView() {
           </div>
         </div>
 
-        {/* Description */}
+        {/* Family Member Info */}
+        {familyMember && (
+          <Card className="hospi-card border-blue-200 dark:border-blue-800">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Users className="w-5 h-5 text-blue-500" />
+                Family Member Record
+              </CardTitle>
+              <CardDescription>
+                This record belongs to a family member of the patient
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Name</p>
+                  <p className="font-medium">{familyMember.full_name}</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Relationship</p>
+                  <p className="font-medium">{familyMember.relationship}</p>
+                </div>
+                {familyMember.date_of_birth && (
+                  <div className="space-y-1">
+                    <p className="text-xs text-muted-foreground flex items-center gap-1">
+                      <Calendar className="w-3 h-3" />
+                      Date of Birth
+                    </p>
+                    <p className="font-medium">
+                      {format(new Date(familyMember.date_of_birth), 'MMM d, yyyy')}
+                    </p>
+                  </div>
+                )}
+                {familyMember.gender && (
+                  <div className="space-y-1">
+                    <p className="text-xs text-muted-foreground">Gender</p>
+                    <p className="font-medium capitalize">{familyMember.gender}</p>
+                  </div>
+                )}
+                {familyMember.blood_type && (
+                  <div className="space-y-1">
+                    <p className="text-xs text-muted-foreground flex items-center gap-1">
+                      <Droplets className="w-3 h-3" />
+                      Blood Type
+                    </p>
+                    <p className="font-medium">{familyMember.blood_type}</p>
+                  </div>
+                )}
+                {familyMember.allergies && familyMember.allergies.length > 0 && (
+                  <div className="space-y-1 sm:col-span-2">
+                    <p className="text-xs text-muted-foreground flex items-center gap-1">
+                      <Heart className="w-3 h-3" />
+                      Allergies
+                    </p>
+                    <div className="flex flex-wrap gap-1">
+                      {familyMember.allergies.map((allergy, i) => (
+                        <Badge
+                          key={i}
+                          variant="outline"
+                          className="text-xs bg-destructive/10 text-destructive border-destructive/20"
+                        >
+                          {allergy}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {record.description && (
           <Card className="hospi-card">
             <CardContent className="pt-4">
