@@ -12,7 +12,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Send, Search, Clock, CheckCircle, XCircle, AlertCircle, Plus, Calendar, FileText, Activity, Pill, TestTube, User } from 'lucide-react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Separator } from '@/components/ui/separator';
+import { Send, Search, Clock, CheckCircle, XCircle, AlertCircle, Plus, Calendar, FileText, Activity, Pill, TestTube, User, Mail, Link2, ChevronRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format, addDays } from 'date-fns';
@@ -37,6 +39,7 @@ const STATUS_CONFIG = {
 export default function InsuranceRequests() {
   const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   
@@ -463,7 +466,11 @@ export default function InsuranceRequests() {
                               const statusConfig = STATUS_CONFIG[request.status as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.pending;
                               const StatusIcon = statusConfig.icon;
                               return (
-                                <TableRow key={request.id}>
+                                <TableRow 
+                                  key={request.id} 
+                                  className="cursor-pointer hover:bg-muted/50 transition-colors"
+                                  onClick={() => setSelectedRequest(request)}
+                                >
                                   <TableCell className="font-medium text-sm">
                                     {request.patient_user_id.split('@')[0]}
                                   </TableCell>
@@ -509,7 +516,11 @@ export default function InsuranceRequests() {
                           const statusConfig = STATUS_CONFIG[request.status as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.pending;
                           const StatusIcon = statusConfig.icon;
                           return (
-                            <div key={request.id} className="p-4 rounded-lg border bg-card">
+                            <div 
+                              key={request.id} 
+                              className="p-4 rounded-lg border bg-card cursor-pointer hover:border-primary/50 transition-colors active:bg-muted/50"
+                              onClick={() => setSelectedRequest(request)}
+                            >
                               <div className="flex items-start justify-between gap-3 mb-3">
                                 <div className="flex-1 min-w-0">
                                   <p className="font-medium text-sm truncate">
@@ -519,10 +530,13 @@ export default function InsuranceRequests() {
                                     {request.patient_user_id}
                                   </p>
                                 </div>
-                                <Badge className={`gap-1 shrink-0 ${statusConfig.color}`}>
-                                  <StatusIcon className="w-3 h-3" />
-                                  {statusConfig.label}
-                                </Badge>
+                                <div className="flex items-center gap-2">
+                                  <Badge className={`gap-1 shrink-0 ${statusConfig.color}`}>
+                                    <StatusIcon className="w-3 h-3" />
+                                    {statusConfig.label}
+                                  </Badge>
+                                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                                </div>
                               </div>
                               
                               <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
@@ -561,6 +575,163 @@ export default function InsuranceRequests() {
               </Tabs>
             </CardContent>
           </Card>
+
+          {/* Request Detail Sheet */}
+          <Sheet open={!!selectedRequest} onOpenChange={(open) => !open && setSelectedRequest(null)}>
+            <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
+              {selectedRequest && (() => {
+                const statusConfig = STATUS_CONFIG[selectedRequest.status as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.pending;
+                const StatusIcon = statusConfig.icon;
+                return (
+                  <>
+                    <SheetHeader className="pb-4">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-primary/10">
+                          <FileText className="w-5 h-5 text-primary" />
+                        </div>
+                        <div className="flex-1">
+                          <SheetTitle className="text-lg">Request Details</SheetTitle>
+                          <SheetDescription>
+                            ID: {selectedRequest.id.slice(0, 8)}...
+                          </SheetDescription>
+                        </div>
+                      </div>
+                    </SheetHeader>
+
+                    <div className="space-y-6">
+                      {/* Status */}
+                      <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
+                        <span className="text-sm font-medium">Status</span>
+                        <Badge className={`gap-1.5 ${statusConfig.color}`}>
+                          <StatusIcon className="w-3.5 h-3.5" />
+                          {statusConfig.label}
+                        </Badge>
+                      </div>
+
+                      {/* Patient Info */}
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Patient Information</h4>
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-3 p-3 rounded-lg border">
+                            <User className="w-4 h-4 text-muted-foreground" />
+                            <div>
+                              <p className="text-sm font-medium">{selectedRequest.patient_user_id.split('@')[0]}</p>
+                              <p className="text-xs text-muted-foreground">Patient Name</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 p-3 rounded-lg border">
+                            <Mail className="w-4 h-4 text-muted-foreground" />
+                            <div>
+                              <p className="text-sm font-medium">{selectedRequest.patient_user_id}</p>
+                              <p className="text-xs text-muted-foreground">Email Address</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <Separator />
+
+                      {/* Purpose */}
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Purpose</h4>
+                        <p className="text-sm leading-relaxed bg-muted/30 p-4 rounded-lg">
+                          {selectedRequest.purpose}
+                        </p>
+                      </div>
+
+                      <Separator />
+
+                      {/* Data Scope */}
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Requested Data</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedRequest.requested_data_scope.map((scope: string) => {
+                            const scopeConfig = DATA_SCOPE_OPTIONS.find(s => s.id === scope);
+                            const Icon = scopeConfig?.icon || FileText;
+                            return (
+                              <Badge key={scope} variant="secondary" className="gap-1.5 py-1.5 px-3">
+                                <Icon className="w-3.5 h-3.5" />
+                                {scopeConfig?.label || scope.replace('_', ' ')}
+                              </Badge>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <Separator />
+
+                      {/* Linked Claim */}
+                      {selectedRequest.claim_id && (
+                        <>
+                          <div className="space-y-3">
+                            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Linked Claim</h4>
+                            <div className="flex items-center gap-3 p-3 rounded-lg border">
+                              <Link2 className="w-4 h-4 text-muted-foreground" />
+                              <div>
+                                <p className="text-sm font-medium">{selectedRequest.claim_id}</p>
+                                <p className="text-xs text-muted-foreground">Claim Reference</p>
+                              </div>
+                            </div>
+                          </div>
+                          <Separator />
+                        </>
+                      )}
+
+                      {/* Dates */}
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Timeline</h4>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="p-3 rounded-lg border">
+                            <p className="text-xs text-muted-foreground mb-1">Sent On</p>
+                            <p className="text-sm font-medium">
+                              {format(new Date(selectedRequest.created_at), 'MMM d, yyyy')}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {format(new Date(selectedRequest.created_at), 'h:mm a')}
+                            </p>
+                          </div>
+                          <div className="p-3 rounded-lg border">
+                            <p className="text-xs text-muted-foreground mb-1">Expires On</p>
+                            <p className="text-sm font-medium">
+                              {format(new Date(selectedRequest.expires_at), 'MMM d, yyyy')}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {Math.max(0, Math.ceil((new Date(selectedRequest.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))} days remaining
+                            </p>
+                          </div>
+                        </div>
+                        {selectedRequest.responded_at && (
+                          <div className="p-3 rounded-lg border bg-muted/30">
+                            <p className="text-xs text-muted-foreground mb-1">Response Received</p>
+                            <p className="text-sm font-medium">
+                              {format(new Date(selectedRequest.responded_at), 'MMM d, yyyy \'at\' h:mm a')}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Actions */}
+                      <div className="pt-4 flex gap-3">
+                        {selectedRequest.status === 'pending' && (
+                          <Button variant="outline" className="flex-1 gap-2">
+                            <Send className="w-4 h-4" />
+                            Resend Request
+                          </Button>
+                        )}
+                        <Button 
+                          variant="ghost" 
+                          className="flex-1"
+                          onClick={() => setSelectedRequest(null)}
+                        >
+                          Close
+                        </Button>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
+            </SheetContent>
+          </Sheet>
         </div>
       </InsuranceLayout>
     </DesktopOnlyGuard>
