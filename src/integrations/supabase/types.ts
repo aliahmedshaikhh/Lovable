@@ -255,12 +255,82 @@ export type Database = {
         }
         Relationships: []
       }
+      patient_physician_shares: {
+        Row: {
+          id: string
+          patient_user_id: string
+          physician_user_id: string
+          record_id: string | null
+          revoked_at: string | null
+          shared_at: string
+          status: string
+        }
+        Insert: {
+          id?: string
+          patient_user_id: string
+          physician_user_id: string
+          record_id?: string | null
+          revoked_at?: string | null
+          shared_at?: string
+          status?: string
+        }
+        Update: {
+          id?: string
+          patient_user_id?: string
+          physician_user_id?: string
+          record_id?: string | null
+          revoked_at?: string | null
+          shared_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_physician_shares_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "medical_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      physician_audit_logs: {
+        Row: {
+          action: string
+          created_at: string
+          details: Json | null
+          id: string
+          physician_user_id: string
+          target_id: string | null
+          target_type: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          physician_user_id: string
+          target_id?: string | null
+          target_type: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          physician_user_id?: string
+          target_id?: string | null
+          target_type?: string
+        }
+        Relationships: []
+      }
       physician_comments: {
         Row: {
           comment: string
           created_at: string
           doctor_name: string
           id: string
+          is_professional_comment: boolean | null
+          physician_designation: string | null
           record_id: string
           status: string
           updated_at: string
@@ -271,6 +341,8 @@ export type Database = {
           created_at?: string
           doctor_name: string
           id?: string
+          is_professional_comment?: boolean | null
+          physician_designation?: string | null
           record_id: string
           status?: string
           updated_at?: string
@@ -281,6 +353,8 @@ export type Database = {
           created_at?: string
           doctor_name?: string
           id?: string
+          is_professional_comment?: boolean | null
+          physician_designation?: string | null
           record_id?: string
           status?: string
           updated_at?: string
@@ -295,6 +369,60 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      physician_profiles: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          designation: string
+          email: string
+          full_name: string
+          id: string
+          jurisdiction: string
+          license_number: string
+          phone: string | null
+          photo_url: string | null
+          rejection_reason: string | null
+          updated_at: string
+          user_id: string
+          verification_status: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          designation: string
+          email: string
+          full_name: string
+          id?: string
+          jurisdiction: string
+          license_number: string
+          phone?: string | null
+          photo_url?: string | null
+          rejection_reason?: string | null
+          updated_at?: string
+          user_id: string
+          verification_status?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          designation?: string
+          email?: string
+          full_name?: string
+          id?: string
+          jurisdiction?: string
+          license_number?: string
+          phone?: string | null
+          photo_url?: string | null
+          rejection_reason?: string | null
+          updated_at?: string
+          user_id?: string
+          verification_status?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -383,7 +511,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "patient" | "hospital" | "admin"
+      app_role: "patient" | "hospital" | "admin" | "physician"
       approval_status: "pending" | "approved" | "rejected"
       permission_type: "view" | "download" | "edit"
       record_type: "lab" | "imaging" | "prescription" | "notes" | "other"
@@ -515,7 +643,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["patient", "hospital", "admin"],
+      app_role: ["patient", "hospital", "admin", "physician"],
       approval_status: ["pending", "approved", "rejected"],
       permission_type: ["view", "download", "edit"],
       record_type: ["lab", "imaging", "prescription", "notes", "other"],
