@@ -15,7 +15,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
-        display: ['Syne', 'sans-serif'],
+        display: ['DM Sans', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
