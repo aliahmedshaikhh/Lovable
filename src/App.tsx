@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
+import { PushNotificationProvider } from "@/components/PushNotificationProvider";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
@@ -30,34 +31,36 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/dashboard/records" element={<Records />} />
-            <Route path="/dashboard/profile" element={<Profile />} />
-            <Route path="/dashboard/sharing" element={<Sharing />} />
-            <Route path="/dashboard/notifications" element={<Notifications />} />
-            <Route path="/hospital/auth" element={<HospitalAuth />} />
-            <Route path="/hospital/pending" element={<HospitalPending />} />
-            <Route path="/hospital/dashboard" element={<HospitalDashboard />} />
-            <Route path="/hospital/patients" element={<FindPatients />} />
-            <Route path="/hospital/requests" element={<HospitalRequests />} />
-            <Route path="/hospital/settings" element={<HospitalSettings />} />
-            <Route path="/sudo" element={<AdminAuth />} />
-            <Route path="/admin/dashboard" element={<AdminDashboard />} />
-            <Route path="/admin/users" element={<UserManagement />} />
-            <Route path="/admin/hospitals" element={<HospitalApprovals />} />
-            <Route path="/admin/analytics" element={<Analytics />} />
-            <Route path="/admin/logs" element={<AuditLogs />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
+      <PushNotificationProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/dashboard/records" element={<Records />} />
+              <Route path="/dashboard/profile" element={<Profile />} />
+              <Route path="/dashboard/sharing" element={<Sharing />} />
+              <Route path="/dashboard/notifications" element={<Notifications />} />
+              <Route path="/hospital/auth" element={<HospitalAuth />} />
+              <Route path="/hospital/pending" element={<HospitalPending />} />
+              <Route path="/hospital/dashboard" element={<HospitalDashboard />} />
+              <Route path="/hospital/patients" element={<FindPatients />} />
+              <Route path="/hospital/requests" element={<HospitalRequests />} />
+              <Route path="/hospital/settings" element={<HospitalSettings />} />
+              <Route path="/sudo" element={<AdminAuth />} />
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/users" element={<UserManagement />} />
+              <Route path="/admin/hospitals" element={<HospitalApprovals />} />
+              <Route path="/admin/analytics" element={<Analytics />} />
+              <Route path="/admin/logs" element={<AuditLogs />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+      </PushNotificationProvider>
     </AuthProvider>
   </QueryClientProvider>
 );

@@ -23,6 +23,8 @@ import {
   Loader2,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Capacitor } from '@capacitor/core';
+import { PushNotifications } from '@capacitor/push-notifications';
 
 interface DataRequest {
   id: string;
@@ -107,9 +109,34 @@ export default function PatientNotifications() {
           table: 'data_requests',
           filter: `patient_user_id=eq.${user!.id}`,
         },
-        () => {
+        async (payload) => {
           fetchRequests();
+          
+          // Show in-app toast
           toast.info('New data access request received');
+          
+          // Send native push notification if on mobile
+          if (Capacitor.isNativePlatform()) {
+            try {
+              // Create notification channel for Android
+              const result = await PushNotifications.listChannels();
+              const channelExists = result.channels.some(c => c.id === 'sharing_alerts');
+              
+              if (!channelExists) {
+                await PushNotifications.createChannel({
+                  id: 'sharing_alerts',
+                  name: 'Sharing Alerts',
+                  description: 'Notifications for record sharing requests',
+                  importance: 4, // High importance
+                  visibility: 1, // Public
+                  sound: 'default',
+                  vibration: true,
+                });
+              }
+            } catch (error) {
+              console.log('Channel creation not supported or failed:', error);
+            }
+          }
         }
       )
       .subscribe();
