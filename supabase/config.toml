@@ -5,3 +5,9 @@ verify_jwt = false
 
 [functions.parse-medical-record]
 verify_jwt = false
+
+[functions.create-test-insurance-user]
+verify_jwt = false
+
+[functions.create-test-hospital-user]
+verify_jwt = false
