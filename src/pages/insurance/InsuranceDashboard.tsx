@@ -2,57 +2,81 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import InsuranceLayout from '@/components/insurance/InsuranceLayout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import PatientAccessTable from '@/components/insurance/PatientAccessTable';
+import PatientSummaryCard from '@/components/insurance/PatientSummaryCard';
+import HealthInsightsCard from '@/components/insurance/HealthInsightsCard';
+import AuditLogWidget from '@/components/insurance/AuditLogWidget';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import {
-  ClipboardList,
-  Clock,
-  CheckCircle,
-  XCircle,
-  AlertCircle,
-  TrendingUp,
   Users,
-  FileSearch,
-  Send,
+  Clock,
+  Database,
+  CheckSquare,
+  Bell,
   ChevronRight,
 } from 'lucide-react';
 import DesktopOnlyGuard from '@/components/DesktopOnlyGuard';
 
 interface DashboardStats {
-  totalClaims: number;
-  pendingReview: number;
-  approved: number;
-  rejected: number;
-  pendingConsent: number;
-  avgProcessingDays: number;
+  policyholders: number;
+  pendingRequests: number;
+  anonymizedDatasets: number;
+  claimsProcessed: number;
 }
 
-interface RecentClaim {
-  id: string;
-  patient_user_id: string;
-  policy_id: string | null;
-  status: string;
-  submitted_at: string;
-  claim_amount: number | null;
+interface PatientSummaryData {
+  name: string;
+  patientId: string;
+  age: number;
+  condition: string;
+  medications: string[];
+  recentLabs: { name: string; value: string }[];
+  aiInsights: string;
 }
 
 export default function InsuranceDashboard() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [stats, setStats] = useState<DashboardStats>({
-    totalClaims: 0,
-    pendingReview: 0,
-    approved: 0,
-    rejected: 0,
-    pendingConsent: 0,
-    avgProcessingDays: 0,
+    policyholders: 12450,
+    pendingRequests: 15,
+    anonymizedDatasets: 28,
+    claimsProcessed: 1200000,
   });
-  const [recentClaims, setRecentClaims] = useState<RecentClaim[]>([]);
   const [orgName, setOrgName] = useState('');
   const [loading, setLoading] = useState(true);
+  const [selectedPatient, setSelectedPatient] = useState<PatientSummaryData | null>(null);
+
+  // Sample data for demo
+  const accessRequests = [
+    { patientId: 'P12345', policyNumber: 'PL-78901', requestType: 'Medical Records', status: 'pending' as const, onView: () => handleViewPatient('P12345') },
+    { patientId: 'P67890', policyNumber: 'PL-45612', requestType: 'AI Summary', status: 'approved' as const, onView: () => handleViewPatient('P67890') },
+    { patientId: 'P11223', policyNumber: 'PL-30567', requestType: 'Lab Reports', status: 'rejected' as const, onView: () => {}, onRetry: () => {} },
+  ];
+
+  const chronicConditionsData = [
+    { month: 'Jan', diabetes: 12, hypertension: 18, copd: 8 },
+    { month: 'Feb', diabetes: 15, hypertension: 20, copd: 10 },
+    { month: 'Mar', diabetes: 18, hypertension: 22, copd: 12 },
+    { month: 'Apr', diabetes: 22, hypertension: 25, copd: 15 },
+    { month: 'May', diabetes: 20, hypertension: 28, copd: 14 },
+  ];
+
+  const riskDistributionData = [
+    { ageGroup: '<30', low: 25, moderate: 10, high: 5 },
+    { ageGroup: '30-45', low: 20, moderate: 15, high: 10 },
+    { ageGroup: '46-60', low: 15, moderate: 20, high: 20 },
+    { ageGroup: '>60', low: 10, moderate: 25, high: 30 },
+  ];
+
+  const auditLogs = [
+    { date: '2025-04-12', user: 'AgentSmith', action: 'Access Approved', details: "John D's Records Viewed", type: 'success' as const },
+    { date: '2025-04-11', user: 'API_Client_XYZ', action: 'Dataset Download', details: 'Chronic Conditions Dataset', type: 'warning' as const },
+    { date: '2025-04-10', user: 'Admin', action: 'Access Denied', details: 'Patient ID P11223 Request rejected', type: 'error' as const },
+  ];
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -85,54 +109,28 @@ export default function InsuranceDashboard() {
 
       const orgId = insuranceUser.organization_id;
 
-      // Fetch claims stats
-      const { data: claims } = await supabase
-        .from('insurance_claims')
-        .select('id, status, submitted_at, reviewed_at')
-        .eq('organization_id', orgId);
+      // Fetch actual stats
+      const [claimsResult, requestsResult] = await Promise.all([
+        supabase
+          .from('insurance_claims')
+          .select('claim_amount, status')
+          .eq('organization_id', orgId),
+        supabase
+          .from('insurance_data_requests')
+          .select('status')
+          .eq('organization_id', orgId)
+          .eq('status', 'pending'),
+      ]);
 
-      const claimsData = claims || [];
-      const pendingReview = claimsData.filter(c => c.status === 'pending' || c.status === 'in_review').length;
-      const approved = claimsData.filter(c => c.status === 'approved').length;
-      const rejected = claimsData.filter(c => c.status === 'rejected').length;
-
-      // Calculate average processing time
-      const processedClaims = claimsData.filter(c => c.reviewed_at && c.submitted_at);
-      let avgDays = 0;
-      if (processedClaims.length > 0) {
-        const totalDays = processedClaims.reduce((sum, c) => {
-          const submitted = new Date(c.submitted_at);
-          const reviewed = new Date(c.reviewed_at!);
-          return sum + Math.ceil((reviewed.getTime() - submitted.getTime()) / (1000 * 60 * 60 * 24));
-        }, 0);
-        avgDays = Math.round(totalDays / processedClaims.length);
-      }
-
-      // Fetch pending consent requests
-      const { count: pendingConsent } = await supabase
-        .from('insurance_data_requests')
-        .select('*', { count: 'exact', head: true })
-        .eq('organization_id', orgId)
-        .eq('status', 'pending');
-
-      // Fetch recent claims
-      const { data: recentClaimsData } = await supabase
-        .from('insurance_claims')
-        .select('id, patient_user_id, policy_id, status, submitted_at, claim_amount')
-        .eq('organization_id', orgId)
-        .order('submitted_at', { ascending: false })
-        .limit(5);
+      const totalClaimsAmount = claimsResult.data?.reduce((sum, c) => sum + (c.claim_amount || 0), 0) || 0;
+      const pendingRequests = requestsResult.data?.length || 0;
 
       setStats({
-        totalClaims: claimsData.length,
-        pendingReview,
-        approved,
-        rejected,
-        pendingConsent: pendingConsent || 0,
-        avgProcessingDays: avgDays,
+        policyholders: 12450, // Would come from actual patient count
+        pendingRequests,
+        anonymizedDatasets: 28,
+        claimsProcessed: totalClaimsAmount || 1200000,
       });
-
-      setRecentClaims((recentClaimsData as RecentClaim[]) || []);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
     } finally {
@@ -140,21 +138,30 @@ export default function InsuranceDashboard() {
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'approved':
-        return <Badge className="bg-success/10 text-success border-success/20">Approved</Badge>;
-      case 'rejected':
-        return <Badge className="bg-destructive/10 text-destructive border-destructive/20">Rejected</Badge>;
-      case 'in_review':
-        return <Badge className="bg-warning/10 text-warning border-warning/20">Under Review</Badge>;
-      default:
-        return <Badge className="bg-muted text-muted-foreground">Pending</Badge>;
-    }
+  const handleViewPatient = (patientId: string) => {
+    // Mock patient data
+    setSelectedPatient({
+      name: 'John D.',
+      patientId: patientId,
+      age: 58,
+      condition: 'Type 2 Diabetes',
+      medications: ['Metformin', 'Lisinopril'],
+      recentLabs: [
+        { name: 'HbA1c', value: '8.5%' },
+        { name: 'Cholesterol', value: '210 mg/dL' },
+      ],
+      aiInsights: 'High risk of complications. Recommend lifestyle changes.',
+    });
   };
 
-  const maskPatientId = (id: string) => {
-    return `PAT-${id.slice(0, 4)}...${id.slice(-4)}`;
+  const formatCurrency = (amount: number) => {
+    if (amount >= 1000000) {
+      return `$${(amount / 1000000).toFixed(1)}M`;
+    }
+    if (amount >= 1000) {
+      return `$${(amount / 1000).toFixed(0)}K`;
+    }
+    return `$${amount}`;
   };
 
   if (authLoading) {
@@ -165,7 +172,7 @@ export default function InsuranceDashboard() {
             <Skeleton className="h-10 w-64" />
             <div className="grid gap-4 md:grid-cols-4">
               {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="h-32" />
+                <Skeleton key={i} className="h-28" />
               ))}
             </div>
           </div>
@@ -179,212 +186,122 @@ export default function InsuranceDashboard() {
       <InsuranceLayout>
         <div className="space-y-6 animate-fade-in">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-display font-bold text-foreground">
-                Dashboard
-              </h1>
-              <p className="text-muted-foreground mt-1">
-                {orgName} • Claims Overview
-              </p>
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-display font-bold text-foreground">
+              Insurance Company Dashboard
+            </h1>
+            <div className="flex items-center gap-4 text-sm">
+              <span className="text-muted-foreground hover:text-foreground cursor-pointer">API Usage</span>
+              <span className="text-muted-foreground hover:text-foreground cursor-pointer">Admin</span>
+              <span className="text-muted-foreground hover:text-foreground cursor-pointer">Log Out</span>
+              <Button variant="ghost" size="icon" className="relative">
+                <Bell className="w-5 h-5" />
+                {stats.pendingRequests > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-destructive-foreground text-[10px] rounded-full flex items-center justify-center">
+                    {stats.pendingRequests}
+                  </span>
+                )}
+              </Button>
             </div>
-            <Button onClick={() => navigate('/insurance/requests')} className="hospi-gradient">
-              <Send className="w-4 h-4 mr-2" />
-              New Data Request
-            </Button>
           </div>
 
-          {/* Stats Grid */}
+          {/* Stats Cards */}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Card className="hospi-card">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Total Claims
-                </CardTitle>
-                <ClipboardList className="w-5 h-5 text-primary" />
-              </CardHeader>
-              <CardContent>
-                {loading ? (
-                  <Skeleton className="h-8 w-16" />
-                ) : (
-                  <div className="text-3xl font-bold font-display">{stats.totalClaims}</div>
-                )}
-                <p className="text-xs text-muted-foreground mt-1">All time</p>
-              </CardContent>
-            </Card>
-
-            <Card className="hospi-card">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Pending Review
-                </CardTitle>
-                <Clock className="w-5 h-5 text-warning" />
-              </CardHeader>
-              <CardContent>
-                {loading ? (
-                  <Skeleton className="h-8 w-16" />
-                ) : (
-                  <div className="text-3xl font-bold font-display">{stats.pendingReview}</div>
-                )}
-                <p className="text-xs text-muted-foreground mt-1">Requires action</p>
-              </CardContent>
-            </Card>
-
-            <Card className="hospi-card">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Approval Rate
-                </CardTitle>
-                <TrendingUp className="w-5 h-5 text-success" />
-              </CardHeader>
-              <CardContent>
-                {loading ? (
-                  <Skeleton className="h-8 w-16" />
-                ) : (
-                  <div className="text-3xl font-bold font-display">
-                    {stats.totalClaims > 0
-                      ? Math.round((stats.approved / stats.totalClaims) * 100)
-                      : 0}%
+              <CardContent className="pt-5 pb-4">
+                <div className="flex items-center gap-4">
+                  <div className="p-2.5 rounded-lg bg-muted">
+                    <Users className="w-5 h-5 text-muted-foreground" />
                   </div>
-                )}
-                <p className="text-xs text-muted-foreground mt-1">
-                  {stats.approved} approved / {stats.rejected} rejected
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="hospi-card">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Avg Processing
-                </CardTitle>
-                <AlertCircle className="w-5 h-5 text-secondary" />
-              </CardHeader>
-              <CardContent>
-                {loading ? (
-                  <Skeleton className="h-8 w-16" />
-                ) : (
-                  <div className="text-3xl font-bold font-display">{stats.avgProcessingDays}</div>
-                )}
-                <p className="text-xs text-muted-foreground mt-1">Days average</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Secondary Stats */}
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card className="hospi-card">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <div className="flex items-center gap-2">
-                  <Users className="w-5 h-5 text-primary" />
-                  <CardTitle className="text-base font-display">Consent Requests</CardTitle>
-                </div>
-                <Button variant="ghost" size="sm" onClick={() => navigate('/insurance/requests')}>
-                  View All
-                  <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center justify-between p-4 rounded-lg bg-muted/30">
-                  <div>
-                    <p className="text-2xl font-bold font-display">{stats.pendingConsent}</p>
-                    <p className="text-sm text-muted-foreground">Awaiting patient approval</p>
+                  <div className="flex-1">
+                    <p className="text-sm text-muted-foreground">Policyholders in Hospi</p>
+                    <div className="flex items-center justify-between">
+                      <p className="text-3xl font-bold font-display">{stats.policyholders.toLocaleString()}</p>
+                    </div>
                   </div>
-                  <Button onClick={() => navigate('/insurance/requests')}>
-                    <Send className="w-4 h-4 mr-2" />
-                    Send Request
-                  </Button>
                 </div>
               </CardContent>
             </Card>
 
             <Card className="hospi-card">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <div className="flex items-center gap-2">
-                  <FileSearch className="w-5 h-5 text-primary" />
-                  <CardTitle className="text-base font-display">Quick Actions</CardTitle>
+              <CardContent className="pt-5 pb-4">
+                <div className="flex items-center gap-4">
+                  <div className="p-2.5 rounded-lg bg-muted">
+                    <Clock className="w-5 h-5 text-muted-foreground" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm text-muted-foreground">Pending Data Requests</p>
+                    <div className="flex items-center justify-between">
+                      <p className="text-3xl font-bold font-display">{stats.pendingRequests}</p>
+                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <ChevronRight className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 gap-3">
-                  <Button variant="outline" className="h-auto py-3" onClick={() => navigate('/insurance/claims')}>
-                    <div className="text-left">
-                      <ClipboardList className="w-5 h-5 mb-1" />
-                      <p className="font-medium">View Claims</p>
+              </CardContent>
+            </Card>
+
+            <Card className="hospi-card">
+              <CardContent className="pt-5 pb-4">
+                <div className="flex items-center gap-4">
+                  <div className="p-2.5 rounded-lg bg-muted">
+                    <Database className="w-5 h-5 text-muted-foreground" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm text-muted-foreground">Anonymized Datasets</p>
+                    <div className="flex items-center justify-between">
+                      <p className="text-3xl font-bold font-display">{stats.anonymizedDatasets}</p>
                     </div>
-                  </Button>
-                  <Button variant="outline" className="h-auto py-3" onClick={() => navigate('/insurance/audit-logs')}>
-                    <div className="text-left">
-                      <FileSearch className="w-5 h-5 mb-1" />
-                      <p className="font-medium">Audit Logs</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="hospi-card">
+              <CardContent className="pt-5 pb-4">
+                <div className="flex items-center gap-4">
+                  <div className="p-2.5 rounded-lg bg-muted">
+                    <CheckSquare className="w-5 h-5 text-success" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm text-muted-foreground">Claims Processed</p>
+                    <div className="flex items-center justify-between">
+                      <p className="text-3xl font-bold font-display">{formatCurrency(stats.claimsProcessed)}</p>
                     </div>
-                  </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
           </div>
 
-          {/* Recent Claims */}
-          <Card className="hospi-card">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle className="font-display">Recent Claims</CardTitle>
-                <CardDescription>Latest claims submitted to your organization</CardDescription>
-              </div>
-              <Button variant="ghost" onClick={() => navigate('/insurance/claims')}>
-                View All
-                <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <div className="space-y-4">
-                  {[1, 2, 3].map((i) => (
-                    <Skeleton key={i} className="h-16" />
-                  ))}
-                </div>
-              ) : recentClaims.length === 0 ? (
-                <div className="text-center py-8">
-                  <ClipboardList className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="font-semibold text-lg mb-2">No claims yet</h3>
-                  <p className="text-muted-foreground">
-                    Claims will appear here once submitted
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {recentClaims.map((claim) => (
-                    <div
-                      key={claim.id}
-                      className="flex items-center gap-4 p-4 rounded-lg border bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer"
-                      onClick={() => navigate(`/insurance/claims/${claim.id}`)}
-                    >
-                      <div className="p-2 rounded-lg bg-primary/10">
-                        <ClipboardList className="w-5 h-5 text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium">
-                          {claim.policy_id ? `Policy #${claim.policy_id}` : `Claim #${claim.id.slice(0, 8)}`}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {maskPatientId(claim.patient_user_id || claim.id)}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        {claim.claim_amount && (
-                          <p className="font-semibold">${claim.claim_amount.toLocaleString()}</p>
-                        )}
-                        <p className="text-xs text-muted-foreground">
-                          {new Date(claim.submitted_at).toLocaleDateString()}
-                        </p>
-                      </div>
-                      {getStatusBadge(claim.status)}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          {/* Main Content Grid */}
+          <div className="grid gap-6 lg:grid-cols-5">
+            {/* Left Column - Access Requests & Patient Summary */}
+            <div className="lg:col-span-3 space-y-6">
+              <PatientAccessTable
+                requests={accessRequests}
+                onRequestDataAccess={() => navigate('/insurance/requests')}
+                onViewPatient={handleViewPatient}
+              />
+              
+              <PatientSummaryCard
+                patient={selectedPatient}
+                onDownloadReport={() => console.log('Download report')}
+              />
+            </div>
+
+            {/* Right Column - Health Insights & Audit Log */}
+            <div className="lg:col-span-2 space-y-6">
+              <HealthInsightsCard
+                riskScore={78}
+                chronicConditionsData={chronicConditionsData}
+                riskDistributionData={riskDistributionData}
+              />
+              
+              <AuditLogWidget logs={auditLogs} />
+            </div>
+          </div>
         </div>
       </InsuranceLayout>
     </DesktopOnlyGuard>
