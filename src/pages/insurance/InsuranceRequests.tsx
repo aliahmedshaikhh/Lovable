@@ -67,6 +67,25 @@ export default function InsuranceRequests() {
     },
   });
 
+  // Dummy data for data requests
+  const dummyRequests = [
+    { id: '1', patient_user_id: 'emily.johnson@email.com', purpose: 'Pre-authorization review for cardiac surgery procedure', requested_data_scope: ['lab_results', 'imaging', 'vitals'], status: 'pending', created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() + 28 * 24 * 60 * 60 * 1000).toISOString(), claim_id: null },
+    { id: '2', patient_user_id: 'michael.chen@email.com', purpose: 'Claims verification for emergency room visit on Dec 15', requested_data_scope: ['all_records'], status: 'approved', created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString(), responded_at: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(), claim_id: 'CLM-2024-0892' },
+    { id: '3', patient_user_id: 'sarah.williams@email.com', purpose: 'Annual wellness check coverage confirmation', requested_data_scope: ['vitals', 'notes'], status: 'pending', created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(), claim_id: null },
+    { id: '4', patient_user_id: 'james.rodriguez@email.com', purpose: 'Review of prescription history for chronic condition management', requested_data_scope: ['prescriptions', 'lab_results'], status: 'approved', created_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() + 25 * 24 * 60 * 60 * 1000).toISOString(), responded_at: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(), claim_id: 'CLM-2024-0756' },
+    { id: '5', patient_user_id: 'lisa.anderson@email.com', purpose: 'Imaging records for orthopedic claim assessment', requested_data_scope: ['imaging'], status: 'rejected', created_at: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() + 23 * 24 * 60 * 60 * 1000).toISOString(), responded_at: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString(), claim_id: null },
+    { id: '6', patient_user_id: 'david.thompson@email.com', purpose: 'Verification of lab results for underwriting purposes', requested_data_scope: ['lab_results'], status: 'pending', created_at: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() + 29 * 24 * 60 * 60 * 1000).toISOString(), claim_id: null },
+    { id: '7', patient_user_id: 'jennifer.martinez@email.com', purpose: 'Complete medical history for new policy application', requested_data_scope: ['all_records'], status: 'expired', created_at: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(), claim_id: null },
+    { id: '8', patient_user_id: 'robert.brown@email.com', purpose: 'Dental procedure pre-authorization', requested_data_scope: ['imaging', 'notes'], status: 'approved', created_at: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000).toISOString(), responded_at: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(), claim_id: 'CLM-2024-0634' },
+    { id: '9', patient_user_id: 'amanda.garcia@email.com', purpose: 'Physical therapy coverage assessment', requested_data_scope: ['notes', 'imaging'], status: 'pending', created_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), claim_id: 'CLM-2024-0901' },
+    { id: '10', patient_user_id: 'william.lee@email.com', purpose: 'Mental health treatment verification', requested_data_scope: ['notes', 'prescriptions'], status: 'rejected', created_at: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() + 16 * 24 * 60 * 60 * 1000).toISOString(), responded_at: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000).toISOString(), claim_id: null },
+    { id: '11', patient_user_id: 'elizabeth.davis@email.com', purpose: 'Maternity care records for claims processing', requested_data_scope: ['lab_results', 'imaging', 'vitals', 'notes'], status: 'approved', created_at: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(), responded_at: new Date(Date.now() - 18 * 24 * 60 * 60 * 1000).toISOString(), claim_id: 'CLM-2024-0512' },
+    { id: '12', patient_user_id: 'christopher.wilson@email.com', purpose: 'Surgical procedure documentation request', requested_data_scope: ['all_records'], status: 'expired', created_at: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(), claim_id: 'CLM-2024-0345' },
+    { id: '13', patient_user_id: 'patricia.moore@email.com', purpose: 'Allergy testing results for specialist referral', requested_data_scope: ['lab_results'], status: 'pending', created_at: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() + 24 * 24 * 60 * 60 * 1000).toISOString(), claim_id: null },
+    { id: '14', patient_user_id: 'daniel.taylor@email.com', purpose: 'Chronic disease management program enrollment', requested_data_scope: ['prescriptions', 'lab_results', 'vitals'], status: 'approved', created_at: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() + 52 * 24 * 60 * 60 * 1000).toISOString(), responded_at: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(), claim_id: null },
+    { id: '15', patient_user_id: 'nancy.jackson@email.com', purpose: 'Vision care claim verification', requested_data_scope: ['imaging', 'prescriptions'], status: 'pending', created_at: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(), expires_at: new Date(Date.now() + 18 * 24 * 60 * 60 * 1000).toISOString(), claim_id: 'CLM-2024-0923' },
+  ];
+
   // Fetch data requests
   const { data: requests, isLoading } = useQuery({
     queryKey: ['insurance-data-requests', statusFilter],
@@ -82,6 +101,13 @@ export default function InsuranceRequests() {
       
       const { data, error } = await query;
       if (error) throw error;
+      // Return dummy data if no real data exists
+      if (!data || data.length === 0) {
+        const filtered = statusFilter === 'all' 
+          ? dummyRequests 
+          : dummyRequests.filter(r => r.status === statusFilter);
+        return filtered;
+      }
       return data;
     },
     enabled: !!insuranceUser,
