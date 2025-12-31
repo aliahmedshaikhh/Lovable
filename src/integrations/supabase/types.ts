@@ -346,15 +346,69 @@ export type Database = {
         }
         Relationships: []
       }
+      insurance_audit_logs: {
+        Row: {
+          action: string
+          created_at: string
+          details: Json | null
+          id: string
+          ip_address: string | null
+          organization_id: string
+          patient_user_id: string | null
+          target_id: string | null
+          target_type: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          organization_id: string
+          patient_user_id?: string | null
+          target_id?: string | null
+          target_type: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          organization_id?: string
+          patient_user_id?: string | null
+          target_id?: string | null
+          target_type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "insurance_audit_logs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "insurance_organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       insurance_claims: {
         Row: {
           claim_amount: number | null
           created_at: string
+          decision_reason: string | null
           description: string | null
           id: string
+          organization_id: string | null
+          patient_user_id: string | null
+          policy_id: string | null
           policy_number: string
           provider_name: string
+          related_record_ids: string[] | null
           resolved_at: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           status: string
           submitted_at: string
           updated_at: string
@@ -363,11 +417,18 @@ export type Database = {
         Insert: {
           claim_amount?: number | null
           created_at?: string
+          decision_reason?: string | null
           description?: string | null
           id?: string
+          organization_id?: string | null
+          patient_user_id?: string | null
+          policy_id?: string | null
           policy_number: string
           provider_name: string
+          related_record_ids?: string[] | null
           resolved_at?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: string
           submitted_at?: string
           updated_at?: string
@@ -376,17 +437,189 @@ export type Database = {
         Update: {
           claim_amount?: number | null
           created_at?: string
+          decision_reason?: string | null
           description?: string | null
           id?: string
+          organization_id?: string | null
+          patient_user_id?: string | null
+          policy_id?: string | null
           policy_number?: string
           provider_name?: string
+          related_record_ids?: string[] | null
           resolved_at?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: string
           submitted_at?: string
           updated_at?: string
           user_id?: string
         }
+        Relationships: [
+          {
+            foreignKeyName: "insurance_claims_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "insurance_organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      insurance_data_requests: {
+        Row: {
+          claim_id: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          organization_id: string
+          patient_user_id: string
+          purpose: string
+          requested_data_scope: string[]
+          requester_user_id: string
+          responded_at: string | null
+          status: string
+          time_range_end: string | null
+          time_range_start: string | null
+        }
+        Insert: {
+          claim_id?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          organization_id: string
+          patient_user_id: string
+          purpose: string
+          requested_data_scope: string[]
+          requester_user_id: string
+          responded_at?: string | null
+          status?: string
+          time_range_end?: string | null
+          time_range_start?: string | null
+        }
+        Update: {
+          claim_id?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          organization_id?: string
+          patient_user_id?: string
+          purpose?: string
+          requested_data_scope?: string[]
+          requester_user_id?: string
+          responded_at?: string | null
+          status?: string
+          time_range_end?: string | null
+          time_range_start?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "insurance_data_requests_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "insurance_organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      insurance_organizations: {
+        Row: {
+          address: string | null
+          approved_at: string | null
+          approved_by: string | null
+          compliance_status: string
+          country: string
+          created_at: string
+          email: string | null
+          id: string
+          jurisdiction: string | null
+          logo_url: string | null
+          organization_name: string
+          phone: string | null
+          registration_number: string
+          rejection_reason: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          compliance_status?: string
+          country: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          jurisdiction?: string | null
+          logo_url?: string | null
+          organization_name: string
+          phone?: string | null
+          registration_number: string
+          rejection_reason?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          compliance_status?: string
+          country?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          jurisdiction?: string | null
+          logo_url?: string | null
+          organization_name?: string
+          phone?: string | null
+          registration_number?: string
+          rejection_reason?: string | null
+          updated_at?: string
+        }
         Relationships: []
+      }
+      insurance_users: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          insurance_role: Database["public"]["Enums"]["insurance_role"]
+          organization_id: string
+          updated_at: string
+          user_id: string
+          verification_status: string
+          verified_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          insurance_role?: Database["public"]["Enums"]["insurance_role"]
+          organization_id: string
+          updated_at?: string
+          user_id: string
+          verification_status?: string
+          verified_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          insurance_role?: Database["public"]["Enums"]["insurance_role"]
+          organization_id?: string
+          updated_at?: string
+          user_id?: string
+          verification_status?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "insurance_users_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "insurance_organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       medical_records: {
         Row: {
@@ -446,6 +679,59 @@ export type Database = {
             columns: ["family_member_id"]
             isOneToOne: false
             referencedRelation: "family_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patient_insurance_consents: {
+        Row: {
+          allow_file_access: boolean
+          claim_id: string | null
+          created_at: string
+          data_scope: string[]
+          expires_at: string
+          id: string
+          organization_id: string
+          patient_user_id: string
+          purpose: string
+          responded_at: string | null
+          revoked_at: string | null
+          status: string
+        }
+        Insert: {
+          allow_file_access?: boolean
+          claim_id?: string | null
+          created_at?: string
+          data_scope?: string[]
+          expires_at: string
+          id?: string
+          organization_id: string
+          patient_user_id: string
+          purpose: string
+          responded_at?: string | null
+          revoked_at?: string | null
+          status?: string
+        }
+        Update: {
+          allow_file_access?: boolean
+          claim_id?: string | null
+          created_at?: string
+          data_scope?: string[]
+          expires_at?: string
+          id?: string
+          organization_id?: string
+          patient_user_id?: string
+          purpose?: string
+          responded_at?: string | null
+          revoked_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_insurance_consents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "insurance_organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -693,6 +979,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_insurance_org_id: { Args: { _user_id: string }; Returns: string }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
@@ -704,10 +991,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_verified_insurance_user: {
+        Args: { _user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      app_role: "patient" | "hospital" | "admin" | "physician"
+      app_role: "patient" | "hospital" | "admin" | "physician" | "insurance"
       approval_status: "pending" | "approved" | "rejected"
+      insurance_role:
+        | "claims_officer"
+        | "medical_reviewer"
+        | "finance"
+        | "admin"
       permission_type: "view" | "download" | "edit"
       record_type: "lab" | "imaging" | "prescription" | "notes" | "other"
       request_status: "pending" | "approved" | "rejected" | "expired"
@@ -838,8 +1134,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["patient", "hospital", "admin", "physician"],
+      app_role: ["patient", "hospital", "admin", "physician", "insurance"],
       approval_status: ["pending", "approved", "rejected"],
+      insurance_role: [
+        "claims_officer",
+        "medical_reviewer",
+        "finance",
+        "admin",
+      ],
       permission_type: ["view", "download", "edit"],
       record_type: ["lab", "imaging", "prescription", "notes", "other"],
       request_status: ["pending", "approved", "rejected", "expired"],
