@@ -21,6 +21,7 @@ import {
   Menu,
   X,
   Users,
+  FileCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -33,6 +34,7 @@ const navItems = [
   { icon: FileText, label: 'Records', href: '/dashboard/records' },
   { icon: Users, label: 'Family', href: '/dashboard/family' },
   { icon: Share2, label: 'Sharing', href: '/dashboard/sharing' },
+  { icon: FileCheck, label: 'Claims', href: '/dashboard/claims' },
   { icon: Bell, label: 'Notifications', href: '/dashboard/notifications' },
   { icon: User, label: 'Profile', href: '/dashboard/profile' },
 ];
