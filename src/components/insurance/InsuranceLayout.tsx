@@ -15,7 +15,7 @@ import {
   UserSearch,
   BarChart3,
   Database,
-  Bell,
+  FileSearch,
   ShieldCheck,
   User,
   LogOut,
@@ -34,7 +34,7 @@ const navItems = [
   { icon: UserSearch, label: 'Patient Access', href: '/insurance/claims' },
   { icon: BarChart3, label: 'Analytics', href: '/insurance/analytics' },
   { icon: Database, label: 'Datasets & API', href: '/insurance/datasets' },
-  { icon: Bell, label: 'Notifications', href: '/insurance/requests' },
+  { icon: FileSearch, label: 'Data Requests', href: '/insurance/requests' },
   { icon: ShieldCheck, label: 'Compliance', href: '/insurance/audit-logs' },
 ];
 
