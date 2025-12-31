@@ -183,6 +183,103 @@ export type Database = {
         }
         Relationships: []
       }
+      health_alerts: {
+        Row: {
+          alert_type: string
+          created_at: string
+          description: string | null
+          detected_at: string
+          id: string
+          metric_name: string | null
+          metric_value: string | null
+          record_id: string | null
+          resolved_at: string | null
+          status: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          alert_type?: string
+          created_at?: string
+          description?: string | null
+          detected_at?: string
+          id?: string
+          metric_name?: string | null
+          metric_value?: string | null
+          record_id?: string | null
+          resolved_at?: string | null
+          status?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          alert_type?: string
+          created_at?: string
+          description?: string | null
+          detected_at?: string
+          id?: string
+          metric_name?: string | null
+          metric_value?: string | null
+          record_id?: string | null
+          resolved_at?: string | null
+          status?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "health_alerts_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "medical_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      health_metrics: {
+        Row: {
+          created_at: string
+          id: string
+          metric_name: string
+          metric_value: number
+          record_id: string | null
+          recorded_at: string
+          status: string | null
+          unit: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          metric_name: string
+          metric_value: number
+          record_id?: string | null
+          recorded_at?: string
+          status?: string | null
+          unit: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          metric_name?: string
+          metric_value?: number
+          record_id?: string | null
+          recorded_at?: string
+          status?: string | null
+          unit?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "health_metrics_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "medical_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hospital_profiles: {
         Row: {
           address: string | null
@@ -246,6 +343,48 @@ export type Database = {
           updated_at?: string
           user_id?: string
           website?: string | null
+        }
+        Relationships: []
+      }
+      insurance_claims: {
+        Row: {
+          claim_amount: number | null
+          created_at: string
+          description: string | null
+          id: string
+          policy_number: string
+          provider_name: string
+          resolved_at: string | null
+          status: string
+          submitted_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          claim_amount?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          policy_number: string
+          provider_name: string
+          resolved_at?: string | null
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          claim_amount?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          policy_number?: string
+          provider_name?: string
+          resolved_at?: string | null
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
