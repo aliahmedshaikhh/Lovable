@@ -50,11 +50,16 @@ export default function InsuranceDashboard() {
   const [loading, setLoading] = useState(true);
   const [selectedPatient, setSelectedPatient] = useState<PatientSummaryData | null>(null);
 
-  // Sample data for demo
+  // Sample data for demo - more realistic patient access requests
   const accessRequests = [
-    { patientId: 'P12345', policyNumber: 'PL-78901', requestType: 'Medical Records', status: 'pending' as const, onView: () => handleViewPatient('P12345') },
-    { patientId: 'P67890', policyNumber: 'PL-45612', requestType: 'AI Summary', status: 'approved' as const, onView: () => handleViewPatient('P67890') },
-    { patientId: 'P11223', policyNumber: 'PL-30567', requestType: 'Lab Reports', status: 'rejected' as const, onView: () => {}, onRetry: () => {} },
+    { patientId: 'PAT-2024-001', policyNumber: 'HLT-78901-A', requestType: 'Full Medical History', status: 'pending' as const, onView: () => handleViewPatient('PAT-2024-001') },
+    { patientId: 'PAT-2024-002', policyNumber: 'HLT-45612-B', requestType: 'Lab Results Only', status: 'approved' as const, onView: () => handleViewPatient('PAT-2024-002') },
+    { patientId: 'PAT-2024-003', policyNumber: 'HLT-30567-C', requestType: 'Prescription Records', status: 'rejected' as const, onView: () => {}, onRetry: () => {} },
+    { patientId: 'PAT-2024-004', policyNumber: 'HLT-92341-D', requestType: 'AI Health Summary', status: 'approved' as const, onView: () => handleViewPatient('PAT-2024-004') },
+    { patientId: 'PAT-2024-005', policyNumber: 'HLT-11234-E', requestType: 'Imaging Reports', status: 'pending' as const, onView: () => handleViewPatient('PAT-2024-005') },
+    { patientId: 'PAT-2024-006', policyNumber: 'HLT-55678-F', requestType: 'Specialist Notes', status: 'approved' as const, onView: () => handleViewPatient('PAT-2024-006') },
+    { patientId: 'PAT-2024-007', policyNumber: 'HLT-87432-G', requestType: 'Full Medical History', status: 'pending' as const, onView: () => handleViewPatient('PAT-2024-007') },
+    { patientId: 'PAT-2024-008', policyNumber: 'HLT-22109-H', requestType: 'Lab Results Only', status: 'rejected' as const, onView: () => {}, onRetry: () => {} },
   ];
 
   const chronicConditionsData = [
