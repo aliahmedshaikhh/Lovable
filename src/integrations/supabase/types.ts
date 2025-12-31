@@ -255,6 +255,47 @@ export type Database = {
         }
         Relationships: []
       }
+      physician_comments: {
+        Row: {
+          comment: string
+          created_at: string
+          doctor_name: string
+          id: string
+          record_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          comment: string
+          created_at?: string
+          doctor_name: string
+          id?: string
+          record_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          comment?: string
+          created_at?: string
+          doctor_name?: string
+          id?: string
+          record_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "physician_comments_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "medical_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           allergies: string[] | null

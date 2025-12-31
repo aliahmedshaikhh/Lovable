@@ -1,10 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import {
@@ -13,7 +31,6 @@ import {
   Download,
   Trash2,
   Loader2,
-  Sparkles,
   Pill,
   Stethoscope,
   HeartPulse,
@@ -22,6 +39,9 @@ import {
   Calendar,
   User,
   ExternalLink,
+  MessageSquare,
+  Plus,
+  Clock,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -69,6 +89,31 @@ interface MedicalRecord {
   metadata: ExtractedMedicalData | null;
 }
 
+interface PhysicianComment {
+  id: string;
+  record_id: string;
+  user_id: string;
+  doctor_name: string;
+  comment: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+const commentStatusLabels: Record<string, string> = {
+  pending: 'Pending Review',
+  reviewed: 'Reviewed',
+  action_required: 'Action Required',
+  resolved: 'Resolved',
+};
+
+const commentStatusColors: Record<string, string> = {
+  pending: 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20',
+  reviewed: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
+  action_required: 'bg-red-500/10 text-red-600 border-red-500/20',
+  resolved: 'bg-green-500/10 text-green-600 border-green-500/20',
+};
+
 const recordTypeLabels: Record<RecordType, string> = {
   lab: 'Lab Results',
   imaging: 'Imaging',
@@ -92,6 +137,17 @@ export default function RecordDetail() {
   const [record, setRecord] = useState<MedicalRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
+  
+  // Physician comments state
+  const [comments, setComments] = useState<PhysicianComment[]>([]);
+  const [commentsLoading, setCommentsLoading] = useState(true);
+  const [isAddCommentOpen, setIsAddCommentOpen] = useState(false);
+  const [addingComment, setAddingComment] = useState(false);
+  const [newComment, setNewComment] = useState({
+    doctor_name: '',
+    comment: '',
+    status: 'pending',
+  });
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -133,6 +189,76 @@ export default function RecordDetail() {
       fetchRecord();
     }
   }, [user, id, navigate]);
+
+  // Fetch physician comments
+  const fetchComments = useCallback(async () => {
+    if (!id) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('physician_comments')
+        .select('*')
+        .eq('record_id', id)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setComments(data || []);
+    } catch (error) {
+      console.error('Error fetching comments:', error);
+    } finally {
+      setCommentsLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    if (record) {
+      fetchComments();
+    }
+  }, [record, fetchComments]);
+
+  const handleAddComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !id) return;
+
+    setAddingComment(true);
+    try {
+      const { error } = await supabase.from('physician_comments').insert({
+        record_id: id,
+        user_id: user.id,
+        doctor_name: newComment.doctor_name,
+        comment: newComment.comment,
+        status: newComment.status,
+      });
+
+      if (error) throw error;
+
+      toast.success('Comment added successfully');
+      setIsAddCommentOpen(false);
+      setNewComment({ doctor_name: '', comment: '', status: 'pending' });
+      fetchComments();
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to add comment');
+    } finally {
+      setAddingComment(false);
+    }
+  };
+
+  const handleDeleteComment = async (commentId: string) => {
+    if (!confirm('Are you sure you want to delete this comment?')) return;
+
+    try {
+      const { error } = await supabase
+        .from('physician_comments')
+        .delete()
+        .eq('id', commentId);
+
+      if (error) throw error;
+      toast.success('Comment deleted');
+      fetchComments();
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to delete comment');
+    }
+  };
 
   const isImageFile = (fileName: string | null) => {
     if (!fileName) return false;
@@ -512,6 +638,161 @@ export default function RecordDetail() {
             )}
           </div>
         )}
+
+        {/* Physician Comments Section */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <MessageSquare className="h-5 w-5 text-primary" />
+                Physician Comments
+              </CardTitle>
+              <Dialog open={isAddCommentOpen} onOpenChange={setIsAddCommentOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm">
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Comment
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add Physician Comment</DialogTitle>
+                    <DialogDescription>
+                      Add a comment or note from a physician regarding this record.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <form onSubmit={handleAddComment} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="doctor_name">Doctor's Name *</Label>
+                      <Input
+                        id="doctor_name"
+                        placeholder="e.g., Dr. John Smith"
+                        value={newComment.doctor_name}
+                        onChange={(e) =>
+                          setNewComment({ ...newComment, doctor_name: e.target.value })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="comment">Comment *</Label>
+                      <Textarea
+                        id="comment"
+                        placeholder="Enter the physician's comment or notes..."
+                        value={newComment.comment}
+                        onChange={(e) =>
+                          setNewComment({ ...newComment, comment: e.target.value })
+                        }
+                        rows={4}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="status">Status</Label>
+                      <Select
+                        value={newComment.status}
+                        onValueChange={(value) =>
+                          setNewComment({ ...newComment, status: value })
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Object.entries(commentStatusLabels).map(([value, label]) => (
+                            <SelectItem key={value} value={value}>
+                              {label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex justify-end gap-3 pt-4">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsAddCommentOpen(false)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button type="submit" disabled={addingComment}>
+                        {addingComment ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Adding...
+                          </>
+                        ) : (
+                          'Add Comment'
+                        )}
+                      </Button>
+                    </div>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {commentsLoading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-20 w-full" />
+              </div>
+            ) : comments.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <MessageSquare className="h-10 w-10 mx-auto mb-3 opacity-50" />
+                <p>No physician comments yet.</p>
+                <p className="text-sm">Add comments to track physician feedback on this record.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {comments.map((comment) => (
+                  <div
+                    key={comment.id}
+                    className="p-4 rounded-lg border bg-muted/30 space-y-3"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-full bg-primary/10">
+                          <User className="h-4 w-4 text-primary" />
+                        </div>
+                        <div>
+                          <p className="font-medium">{comment.doctor_name}</p>
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <Clock className="h-3 w-3" />
+                            {new Date(comment.created_at).toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'short',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge
+                          variant="outline"
+                          className={commentStatusColors[comment.status] || 'bg-muted text-muted-foreground'}
+                        >
+                          {commentStatusLabels[comment.status] || comment.status}
+                        </Badge>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive hover:text-destructive h-8 w-8 p-0"
+                          onClick={() => handleDeleteComment(comment.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    <p className="text-sm text-foreground pl-11">{comment.comment}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </DashboardLayout>
   );
