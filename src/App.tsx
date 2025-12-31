@@ -41,6 +41,7 @@ import InsuranceAuth from "./pages/insurance/InsuranceAuth";
 import InsurancePending from "./pages/insurance/InsurancePending";
 import InsuranceDashboard from "./pages/insurance/InsuranceDashboard";
 import InsuranceClaimsManagement from "./pages/insurance/InsuranceClaimsManagement";
+import InsuranceClaimDetail from "./pages/insurance/InsuranceClaimDetail";
 import InsuranceRequests from "./pages/insurance/InsuranceRequests";
 import InsuranceAuditLogs from "./pages/insurance/InsuranceAuditLogs";
 import InsuranceSettings from "./pages/insurance/InsuranceSettings";
@@ -94,6 +95,7 @@ const App = () => (
               <Route path="/insurance/pending" element={<InsurancePending />} />
               <Route path="/insurance/dashboard" element={<InsuranceDashboard />} />
               <Route path="/insurance/claims" element={<InsuranceClaimsManagement />} />
+              <Route path="/insurance/claims/:claimId" element={<InsuranceClaimDetail />} />
               <Route path="/insurance/analytics" element={<InsuranceAnalytics />} />
               <Route path="/insurance/requests" element={<InsuranceRequests />} />
               <Route path="/insurance/audit-logs" element={<InsuranceAuditLogs />} />
