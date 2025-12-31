@@ -7,6 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import { Progress } from '@/components/ui/progress';
 import {
   Select,
   SelectContent,
@@ -36,8 +40,63 @@ import {
   Loader2,
   Eye,
   DollarSign,
+  User,
+  FileText,
+  Calendar,
+  Hash,
+  Building2,
+  ChevronRight,
+  Download,
+  Heart,
+  Activity,
+  TestTube,
+  Pill,
+  TrendingUp,
 } from 'lucide-react';
 import DesktopOnlyGuard from '@/components/DesktopOnlyGuard';
+import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+
+// Dummy health data for claims
+const getClaimHealthData = (claimId: string) => {
+  const seed = claimId.length + claimId.charCodeAt(claimId.length - 1);
+  return {
+    patientName: ['Emily Johnson', 'Michael Chen', 'Sarah Williams', 'James Rodriguez', 'Lisa Anderson'][seed % 5],
+    patientAge: 28 + (seed % 40),
+    patientGender: seed % 2 === 0 ? 'Female' : 'Male',
+    healthScore: 68 + (seed % 25),
+    riskLevel: seed % 3 === 0 ? 'low' : seed % 3 === 1 ? 'medium' : 'high',
+    preExistingConditions: seed % 3 === 0 ? ['Hypertension'] : seed % 3 === 1 ? ['Type 2 Diabetes', 'Obesity'] : [],
+    recentVisits: [
+      { date: '2024-12-15', type: 'Primary Care', reason: 'Annual Checkup' },
+      { date: '2024-11-20', type: 'Specialist', reason: 'Cardiology Consultation' },
+      { date: '2024-10-05', type: 'Lab Work', reason: 'Blood Panel' },
+    ],
+    vitals: {
+      bloodPressure: `${115 + (seed % 20)}/${72 + (seed % 12)}`,
+      heartRate: 68 + (seed % 15),
+      bmi: (22 + (seed % 8)).toFixed(1),
+    },
+    claimHistory: [
+      { month: 'Jul', amount: 450 + (seed % 200) },
+      { month: 'Aug', amount: 200 + (seed % 150) },
+      { month: 'Sep', amount: 800 + (seed % 400) },
+      { month: 'Oct', amount: 350 + (seed % 250) },
+      { month: 'Nov', amount: 600 + (seed % 300) },
+      { month: 'Dec', amount: 500 + (seed % 350) },
+    ],
+    documents: [
+      { name: 'Medical Report', date: '2024-12-20', size: '245 KB' },
+      { name: 'Lab Results', date: '2024-12-18', size: '156 KB' },
+      { name: 'Prescription', date: '2024-12-15', size: '89 KB' },
+      { name: 'Imaging Report', date: '2024-12-10', size: '1.2 MB' },
+    ],
+    coverageBreakdown: [
+      { name: 'Medical', value: 65, color: '#3b82f6' },
+      { name: 'Pharmacy', value: 20, color: '#8b5cf6' },
+      { name: 'Lab/Imaging', value: 15, color: '#10b981' },
+    ],
+  };
+};
 
 interface InsuranceClaim {
   id: string;
@@ -59,6 +118,7 @@ export default function InsuranceClaimsManagement() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedClaim, setSelectedClaim] = useState<InsuranceClaim | null>(null);
+  const [viewingClaim, setViewingClaim] = useState<InsuranceClaim | null>(null);
   const [isDecisionDialogOpen, setIsDecisionDialogOpen] = useState(false);
   const [decisionType, setDecisionType] = useState<'approve' | 'reject'>('approve');
   const [decisionReason, setDecisionReason] = useState('');
@@ -312,7 +372,8 @@ export default function InsuranceClaimsManagement() {
                   {filteredClaims.map((claim) => (
                     <div
                       key={claim.id}
-                      className="flex items-center gap-4 p-4 rounded-lg border bg-muted/30 hover:bg-muted/50 transition-colors"
+                      className="flex items-center gap-4 p-4 rounded-lg border bg-muted/30 hover:bg-muted/50 hover:border-primary/30 transition-colors cursor-pointer"
+                      onClick={() => setViewingClaim(claim)}
                     >
                       <div className="p-2 rounded-lg bg-primary/10">
                         <ClipboardList className="w-5 h-5 text-primary" />
@@ -340,14 +401,7 @@ export default function InsuranceClaimsManagement() {
                           {new Date(claim.submitted_at).toLocaleDateString()}
                         </p>
                       </div>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => navigate(`/insurance/claims/${claim.id}`)}
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Button>
+                      <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                         {(claim.status === 'pending' || claim.status === 'in_review') && (
                           <>
                             <Button
@@ -367,6 +421,7 @@ export default function InsuranceClaimsManagement() {
                             </Button>
                           </>
                         )}
+                        <ChevronRight className="w-4 h-4 text-muted-foreground" />
                       </div>
                     </div>
                   ))}
@@ -457,6 +512,343 @@ export default function InsuranceClaimsManagement() {
             </div>
           </DialogContent>
         </Dialog>
+
+        {/* Claim Detail Sheet */}
+        <Sheet open={!!viewingClaim} onOpenChange={(open) => !open && setViewingClaim(null)}>
+          <SheetContent className="w-full sm:max-w-2xl p-0 overflow-hidden">
+            <ScrollArea className="h-full">
+              <div className="p-6">
+                {viewingClaim && (() => {
+                  const healthData = getClaimHealthData(viewingClaim.id);
+                  return (
+                    <>
+                      <SheetHeader className="pb-4">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 rounded-lg bg-primary/10">
+                            <ClipboardList className="w-5 h-5 text-primary" />
+                          </div>
+                          <div className="flex-1">
+                            <SheetTitle className="text-lg">Claim Details</SheetTitle>
+                            <SheetDescription>
+                              {viewingClaim.id}
+                            </SheetDescription>
+                          </div>
+                        </div>
+                      </SheetHeader>
+
+                      <div className="space-y-6">
+                        {/* Status & Amount */}
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="p-4 rounded-lg bg-muted/50">
+                            <span className="text-xs text-muted-foreground">Status</span>
+                            <div className="mt-1">{getStatusBadge(viewingClaim.status)}</div>
+                          </div>
+                          <div className="p-4 rounded-lg bg-muted/50">
+                            <span className="text-xs text-muted-foreground">Claim Amount</span>
+                            <p className="text-2xl font-bold text-primary mt-1">
+                              ${viewingClaim.claim_amount?.toLocaleString() || '0'}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Policy & Patient Info */}
+                        <div className="space-y-3">
+                          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Policy Information</h4>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="flex items-center gap-3 p-3 rounded-lg border">
+                              <Hash className="w-4 h-4 text-muted-foreground" />
+                              <div>
+                                <p className="text-sm font-medium">{viewingClaim.policy_id || 'N/A'}</p>
+                                <p className="text-xs text-muted-foreground">Policy ID</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-3 p-3 rounded-lg border">
+                              <User className="w-4 h-4 text-muted-foreground" />
+                              <div>
+                                <p className="text-sm font-medium">{healthData.patientName}</p>
+                                <p className="text-xs text-muted-foreground">{healthData.patientAge}y, {healthData.patientGender}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Description */}
+                        <div className="space-y-3">
+                          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Description</h4>
+                          <p className="text-sm leading-relaxed bg-muted/30 p-4 rounded-lg">
+                            {viewingClaim.description || 'No description provided'}
+                          </p>
+                        </div>
+
+                        {viewingClaim.decision_reason && (
+                          <div className="space-y-3">
+                            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Decision Notes</h4>
+                            <p className={`text-sm leading-relaxed p-4 rounded-lg ${
+                              viewingClaim.status === 'approved' ? 'bg-green-500/10 text-green-700' :
+                              viewingClaim.status === 'rejected' ? 'bg-red-500/10 text-red-700' :
+                              'bg-muted/30'
+                            }`}>
+                              {viewingClaim.decision_reason}
+                            </p>
+                          </div>
+                        )}
+
+                        <Separator />
+
+                        {/* Health Overview */}
+                        <div className="space-y-3">
+                          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Patient Health Overview</h4>
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="p-4 rounded-lg border bg-gradient-to-br from-green-500/5 to-green-500/10">
+                              <div className="flex items-center gap-2 mb-2">
+                                <Heart className="w-4 h-4 text-green-600" />
+                                <span className="text-xs text-muted-foreground">Health Score</span>
+                              </div>
+                              <p className="text-3xl font-bold text-green-600">{healthData.healthScore}</p>
+                              <Progress value={healthData.healthScore} className="mt-2 h-1.5" />
+                            </div>
+                            <div className={`p-4 rounded-lg border ${
+                              healthData.riskLevel === 'low' ? 'bg-gradient-to-br from-green-500/5 to-green-500/10' :
+                              healthData.riskLevel === 'medium' ? 'bg-gradient-to-br from-yellow-500/5 to-yellow-500/10' :
+                              'bg-gradient-to-br from-red-500/5 to-red-500/10'
+                            }`}>
+                              <div className="flex items-center gap-2 mb-2">
+                                <Activity className="w-4 h-4 text-muted-foreground" />
+                                <span className="text-xs text-muted-foreground">Risk Level</span>
+                              </div>
+                              <p className={`text-xl font-bold capitalize ${
+                                healthData.riskLevel === 'low' ? 'text-green-600' :
+                                healthData.riskLevel === 'medium' ? 'text-yellow-600' :
+                                'text-red-600'
+                              }`}>{healthData.riskLevel}</p>
+                              <p className="text-xs text-muted-foreground mt-1">Insurance Risk</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Vitals */}
+                        <div className="space-y-3">
+                          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Current Vitals</h4>
+                          <div className="grid grid-cols-3 gap-2">
+                            <div className="p-3 rounded-lg border text-center">
+                              <p className="text-lg font-bold">{healthData.vitals.bloodPressure}</p>
+                              <p className="text-xs text-muted-foreground">Blood Pressure</p>
+                            </div>
+                            <div className="p-3 rounded-lg border text-center">
+                              <p className="text-lg font-bold">{healthData.vitals.heartRate}</p>
+                              <p className="text-xs text-muted-foreground">Heart Rate</p>
+                            </div>
+                            <div className="p-3 rounded-lg border text-center">
+                              <p className="text-lg font-bold">{healthData.vitals.bmi}</p>
+                              <p className="text-xs text-muted-foreground">BMI</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Pre-existing Conditions */}
+                        {healthData.preExistingConditions.length > 0 && (
+                          <div className="space-y-3">
+                            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Pre-existing Conditions</h4>
+                            <div className="flex flex-wrap gap-2">
+                              {healthData.preExistingConditions.map((condition, idx) => (
+                                <Badge key={idx} variant="outline" className="text-yellow-600 border-yellow-200 bg-yellow-50">
+                                  {condition}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Claim History Chart */}
+                        <div className="space-y-3">
+                          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">6-Month Claim History</h4>
+                          <div className="p-4 rounded-lg border bg-card">
+                            <ResponsiveContainer width="100%" height={160}>
+                              <AreaChart data={healthData.claimHistory}>
+                                <defs>
+                                  <linearGradient id="claimGradient" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
+                                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                                  </linearGradient>
+                                </defs>
+                                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                                <XAxis dataKey="month" tick={{ fontSize: 11 }} className="text-muted-foreground" />
+                                <YAxis tick={{ fontSize: 11 }} className="text-muted-foreground" tickFormatter={(v) => `$${v}`} />
+                                <Tooltip 
+                                  contentStyle={{ 
+                                    backgroundColor: 'hsl(var(--card))', 
+                                    border: '1px solid hsl(var(--border))',
+                                    borderRadius: '8px',
+                                    fontSize: '12px'
+                                  }}
+                                  formatter={(value: number) => [`$${value}`, 'Amount']}
+                                />
+                                <Area type="monotone" dataKey="amount" stroke="#3b82f6" fill="url(#claimGradient)" />
+                              </AreaChart>
+                            </ResponsiveContainer>
+                          </div>
+                        </div>
+
+                        {/* Coverage Breakdown */}
+                        <div className="space-y-3">
+                          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Coverage Breakdown</h4>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="p-4 rounded-lg border bg-card flex items-center justify-center">
+                              <ResponsiveContainer width="100%" height={120}>
+                                <PieChart>
+                                  <Pie
+                                    data={healthData.coverageBreakdown}
+                                    cx="50%"
+                                    cy="50%"
+                                    innerRadius={30}
+                                    outerRadius={45}
+                                    paddingAngle={4}
+                                    dataKey="value"
+                                  >
+                                    {healthData.coverageBreakdown.map((entry, index) => (
+                                      <Cell key={`cell-${index}`} fill={entry.color} />
+                                    ))}
+                                  </Pie>
+                                  <Tooltip />
+                                </PieChart>
+                              </ResponsiveContainer>
+                            </div>
+                            <div className="space-y-2">
+                              {healthData.coverageBreakdown.map((item, idx) => (
+                                <div key={idx} className="flex items-center justify-between p-2 rounded-lg border">
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
+                                    <span className="text-sm">{item.name}</span>
+                                  </div>
+                                  <span className="text-sm font-bold">{item.value}%</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Recent Visits */}
+                        <div className="space-y-3">
+                          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Recent Visits</h4>
+                          <div className="space-y-2">
+                            {healthData.recentVisits.map((visit, idx) => (
+                              <div key={idx} className="flex items-center justify-between p-3 rounded-lg border">
+                                <div className="flex items-center gap-3">
+                                  <Building2 className="w-4 h-4 text-muted-foreground" />
+                                  <div>
+                                    <p className="text-sm font-medium">{visit.type}</p>
+                                    <p className="text-xs text-muted-foreground">{visit.reason}</p>
+                                  </div>
+                                </div>
+                                <p className="text-xs text-muted-foreground">{visit.date}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Documents */}
+                        <div className="space-y-3">
+                          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Supporting Documents</h4>
+                          <div className="space-y-2">
+                            {healthData.documents.map((doc, idx) => (
+                              <div key={idx} className="flex items-center justify-between p-3 rounded-lg border hover:bg-muted/50 transition-colors">
+                                <div className="flex items-center gap-3">
+                                  <FileText className="w-4 h-4 text-blue-500" />
+                                  <div>
+                                    <p className="text-sm font-medium">{doc.name}</p>
+                                    <p className="text-xs text-muted-foreground">{doc.date} • {doc.size}</p>
+                                  </div>
+                                </div>
+                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                  <Download className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <Separator />
+
+                        {/* Timeline */}
+                        <div className="space-y-3">
+                          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Timeline</h4>
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="p-3 rounded-lg border">
+                              <p className="text-xs text-muted-foreground mb-1">Submitted</p>
+                              <p className="text-sm font-medium">
+                                {new Date(viewingClaim.submitted_at).toLocaleDateString()}
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                {new Date(viewingClaim.submitted_at).toLocaleTimeString()}
+                              </p>
+                            </div>
+                            <div className="p-3 rounded-lg border">
+                              <p className="text-xs text-muted-foreground mb-1">Reviewed</p>
+                              {viewingClaim.reviewed_at ? (
+                                <>
+                                  <p className="text-sm font-medium">
+                                    {new Date(viewingClaim.reviewed_at).toLocaleDateString()}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {new Date(viewingClaim.reviewed_at).toLocaleTimeString()}
+                                  </p>
+                                </>
+                              ) : (
+                                <p className="text-sm text-muted-foreground">Pending review</p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="pt-4 flex gap-3">
+                          {(viewingClaim.status === 'pending' || viewingClaim.status === 'in_review') && (
+                            <>
+                              <Button 
+                                variant="outline" 
+                                className="flex-1 text-destructive hover:text-destructive"
+                                onClick={() => {
+                                  setViewingClaim(null);
+                                  openDecisionDialog(viewingClaim, 'reject');
+                                }}
+                              >
+                                <XCircle className="w-4 h-4 mr-2" />
+                                Reject
+                              </Button>
+                              <Button 
+                                className="flex-1 bg-success hover:bg-success/90"
+                                onClick={() => {
+                                  setViewingClaim(null);
+                                  openDecisionDialog(viewingClaim, 'approve');
+                                }}
+                              >
+                                <CheckCircle className="w-4 h-4 mr-2" />
+                                Approve
+                              </Button>
+                            </>
+                          )}
+                          {viewingClaim.status === 'approved' && (
+                            <Button className="flex-1 gap-2">
+                              <Download className="w-4 h-4" />
+                              Export Report
+                            </Button>
+                          )}
+                          <Button 
+                            variant="ghost" 
+                            className={viewingClaim.status === 'approved' || viewingClaim.status === 'rejected' ? 'flex-1' : ''}
+                            onClick={() => setViewingClaim(null)}
+                          >
+                            Close
+                          </Button>
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+            </ScrollArea>
+          </SheetContent>
+        </Sheet>
       </InsuranceLayout>
     </DesktopOnlyGuard>
   );

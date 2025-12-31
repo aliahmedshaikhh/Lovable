@@ -31,7 +31,7 @@ interface InsuranceLayoutProps {
 
 const navItems = [
   { icon: LayoutDashboard, label: 'Overview', href: '/insurance/dashboard' },
-  { icon: UserSearch, label: 'Patient Access', href: '/insurance/claims' },
+  { icon: UserSearch, label: 'Claims Management', href: '/insurance/claims' },
   { icon: BarChart3, label: 'Analytics', href: '/insurance/analytics' },
   { icon: Database, label: 'Datasets & API', href: '/insurance/datasets' },
   { icon: FileSearch, label: 'Data Requests', href: '/insurance/requests' },
