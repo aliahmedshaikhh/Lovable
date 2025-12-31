@@ -16,6 +16,7 @@ import Notifications from "./pages/Notifications";
 import Family from "./pages/Family";
 import FamilyMemberRecords from "./pages/FamilyMemberRecords";
 import Claims from "./pages/Claims";
+import InsuranceConsents from "./pages/InsuranceConsents";
 import HospitalAuth from "./pages/hospital/HospitalAuth";
 import HospitalPending from "./pages/hospital/HospitalPending";
 import HospitalDashboard from "./pages/hospital/HospitalDashboard";
@@ -70,6 +71,7 @@ const App = () => (
               <Route path="/dashboard/family" element={<Family />} />
               <Route path="/dashboard/family/:memberId/records" element={<FamilyMemberRecords />} />
               <Route path="/dashboard/claims" element={<Claims />} />
+              <Route path="/dashboard/consents" element={<InsuranceConsents />} />
               <Route path="/hospital/auth" element={<HospitalAuth />} />
               <Route path="/hospital/pending" element={<HospitalPending />} />
               <Route path="/hospital/dashboard" element={<HospitalDashboard />} />
