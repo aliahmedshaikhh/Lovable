@@ -41,6 +41,7 @@ const App = () => (
               <Route path="/auth" element={<Auth />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/dashboard/records" element={<Records />} />
+              <Route path="/dashboard/records/:id" element={<Records />} />
               <Route path="/dashboard/profile" element={<Profile />} />
               <Route path="/dashboard/sharing" element={<Sharing />} />
               <Route path="/dashboard/notifications" element={<Notifications />} />
