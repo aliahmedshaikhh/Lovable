@@ -9,7 +9,9 @@ import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
@@ -60,6 +62,13 @@ interface AccessLog {
 interface MedicalRecord {
   id: string;
   title: string;
+  family_member_id: string | null;
+}
+
+interface FamilyMember {
+  id: string;
+  full_name: string;
+  relationship: string;
 }
 
 interface PhysicianProfile {
@@ -98,6 +107,7 @@ export default function Sharing() {
   const navigate = useNavigate();
   const [accessLogs, setAccessLogs] = useState<AccessLog[]>([]);
   const [records, setRecords] = useState<MedicalRecord[]>([]);
+  const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -140,13 +150,21 @@ export default function Sharing() {
 
       if (logsError) throw logsError;
 
-      // Fetch records for sharing dialog
+      // Fetch records for sharing dialog (including family member records)
       const { data: recordsData, error: recordsError } = await supabase
         .from('medical_records')
-        .select('id, title')
+        .select('id, title, family_member_id')
         .eq('user_id', user!.id);
 
       if (recordsError) throw recordsError;
+
+      // Fetch family members
+      const { data: familyData, error: familyError } = await supabase
+        .from('family_members')
+        .select('id, full_name, relationship')
+        .eq('user_id', user!.id);
+
+      if (familyError) throw familyError;
 
       // Fetch approved physicians
       const { data: physiciansData, error: physiciansError } = await supabase
@@ -166,7 +184,8 @@ export default function Sharing() {
       if (sharesError) throw sharesError;
 
       setAccessLogs(logs || []);
-      setRecords(recordsData || []);
+      setRecords((recordsData || []) as MedicalRecord[]);
+      setFamilyMembers(familyData || []);
       setPhysicians(physiciansData || []);
       setPhysicianShares(sharesData || []);
     } catch (error) {
@@ -367,11 +386,30 @@ export default function Sharing() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="all">All Records</SelectItem>
-                          {records.map((record) => (
-                            <SelectItem key={record.id} value={record.id}>
-                              {record.title}
-                            </SelectItem>
-                          ))}
+                          {records.filter(r => !r.family_member_id).length > 0 && (
+                            <SelectGroup>
+                              <SelectLabel>Personal Records</SelectLabel>
+                              {records.filter(r => !r.family_member_id).map((record) => (
+                                <SelectItem key={record.id} value={record.id}>
+                                  {record.title}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          )}
+                          {familyMembers.map((member) => {
+                            const memberRecords = records.filter(r => r.family_member_id === member.id);
+                            if (memberRecords.length === 0) return null;
+                            return (
+                              <SelectGroup key={member.id}>
+                                <SelectLabel>{member.full_name} ({member.relationship})</SelectLabel>
+                                {memberRecords.map((record) => (
+                                  <SelectItem key={record.id} value={record.id}>
+                                    {record.title}
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            );
+                          })}
                         </SelectContent>
                       </Select>
                       <p className="text-xs text-muted-foreground">
@@ -656,11 +694,30 @@ export default function Sharing() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="all">All Records</SelectItem>
-                          {records.map((record) => (
-                            <SelectItem key={record.id} value={record.id}>
-                              {record.title}
-                            </SelectItem>
-                          ))}
+                          {records.filter(r => !r.family_member_id).length > 0 && (
+                            <SelectGroup>
+                              <SelectLabel>Personal Records</SelectLabel>
+                              {records.filter(r => !r.family_member_id).map((record) => (
+                                <SelectItem key={record.id} value={record.id}>
+                                  {record.title}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          )}
+                          {familyMembers.map((member) => {
+                            const memberRecords = records.filter(r => r.family_member_id === member.id);
+                            if (memberRecords.length === 0) return null;
+                            return (
+                              <SelectGroup key={member.id}>
+                                <SelectLabel>{member.full_name} ({member.relationship})</SelectLabel>
+                                {memberRecords.map((record) => (
+                                  <SelectItem key={record.id} value={record.id}>
+                                    {record.title}
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            );
+                          })}
                         </SelectContent>
                       </Select>
                       <p className="text-xs text-muted-foreground">
