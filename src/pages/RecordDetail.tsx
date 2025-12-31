@@ -6,15 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import {
   Dialog,
   DialogContent,
@@ -32,7 +24,7 @@ import {
   Trash2,
   Loader2,
   Pill,
-  Stethoscope,
+  Stethoscope as StethoscopeIcon,
   HeartPulse,
   FlaskConical,
   Brain,
@@ -40,8 +32,10 @@ import {
   User,
   ExternalLink,
   MessageSquare,
-  Plus,
   Clock,
+  Share2,
+  Search,
+  Check,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -141,13 +135,13 @@ export default function RecordDetail() {
   // Physician comments state
   const [comments, setComments] = useState<PhysicianComment[]>([]);
   const [commentsLoading, setCommentsLoading] = useState(true);
-  const [isAddCommentOpen, setIsAddCommentOpen] = useState(false);
-  const [addingComment, setAddingComment] = useState(false);
-  const [newComment, setNewComment] = useState({
-    doctor_name: '',
-    comment: '',
-    status: 'pending',
-  });
+  
+  // Physician sharing state
+  const [physicians, setPhysicians] = useState<{ id: string; user_id: string; full_name: string; email: string; designation: string }[]>([]);
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [physicianSearchTerm, setPhysicianSearchTerm] = useState('');
+  const [selectedPhysician, setSelectedPhysician] = useState<{ id: string; user_id: string; full_name: string; email: string; designation: string } | null>(null);
+  const [sharing, setSharing] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -213,52 +207,56 @@ export default function RecordDetail() {
   useEffect(() => {
     if (record) {
       fetchComments();
+      fetchPhysicians();
     }
   }, [record, fetchComments]);
 
-  const handleAddComment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user || !id) return;
-
-    setAddingComment(true);
+  // Fetch approved physicians
+  const fetchPhysicians = async () => {
     try {
-      const { error } = await supabase.from('physician_comments').insert({
+      const { data, error } = await supabase
+        .from('physician_profiles')
+        .select('id, user_id, full_name, email, designation')
+        .eq('verification_status', 'approved');
+
+      if (error) throw error;
+      setPhysicians(data || []);
+    } catch (error) {
+      console.error('Error fetching physicians:', error);
+    }
+  };
+
+  const handleShareWithPhysician = async () => {
+    if (!user || !selectedPhysician || !id) return;
+
+    setSharing(true);
+    try {
+      const { error } = await supabase.from('patient_physician_shares').insert({
+        patient_user_id: user.id,
+        physician_user_id: selectedPhysician.user_id,
         record_id: id,
-        user_id: user.id,
-        doctor_name: newComment.doctor_name,
-        comment: newComment.comment,
-        status: newComment.status,
+        status: 'active',
       });
 
       if (error) throw error;
 
-      toast.success('Comment added successfully');
-      setIsAddCommentOpen(false);
-      setNewComment({ doctor_name: '', comment: '', status: 'pending' });
-      fetchComments();
+      toast.success(`Record shared with Dr. ${selectedPhysician.full_name}`);
+      setIsShareOpen(false);
+      setSelectedPhysician(null);
+      setPhysicianSearchTerm('');
     } catch (error: any) {
-      toast.error(error.message || 'Failed to add comment');
+      console.error('Share error:', error);
+      toast.error(error.message || 'Failed to share with physician');
     } finally {
-      setAddingComment(false);
+      setSharing(false);
     }
   };
 
-  const handleDeleteComment = async (commentId: string) => {
-    if (!confirm('Are you sure you want to delete this comment?')) return;
-
-    try {
-      const { error } = await supabase
-        .from('physician_comments')
-        .delete()
-        .eq('id', commentId);
-
-      if (error) throw error;
-      toast.success('Comment deleted');
-      fetchComments();
-    } catch (error: any) {
-      toast.error(error.message || 'Failed to delete comment');
-    }
-  };
+  const filteredPhysicians = physicians.filter((p) =>
+    p.full_name.toLowerCase().includes(physicianSearchTerm.toLowerCase()) ||
+    p.designation.toLowerCase().includes(physicianSearchTerm.toLowerCase()) ||
+    p.email.toLowerCase().includes(physicianSearchTerm.toLowerCase())
+  );
 
   const isImageFile = (fileName: string | null) => {
     if (!fileName) return false;
@@ -331,6 +329,102 @@ export default function RecordDetail() {
             Back to Records
           </Button>
           <div className="flex gap-2">
+            <Dialog open={isShareOpen} onOpenChange={setIsShareOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="hospi-gradient text-white border-0">
+                  <Share2 className="mr-2 h-4 w-4" />
+                  Share with Physician
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>Share with Physician</DialogTitle>
+                  <DialogDescription>
+                    Grant a verified physician access to this record
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  {/* Search physicians */}
+                  <div className="space-y-2">
+                    <Label>Search Physician</Label>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        placeholder="Search by name, designation, or email..."
+                        value={physicianSearchTerm}
+                        onChange={(e) => setPhysicianSearchTerm(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Physician list */}
+                  <div className="max-h-48 overflow-y-auto space-y-2 border rounded-lg p-2">
+                    {filteredPhysicians.length === 0 ? (
+                      <p className="text-center text-muted-foreground py-4 text-sm">
+                        No physicians found
+                      </p>
+                    ) : (
+                      filteredPhysicians.map((physician) => (
+                        <div
+                          key={physician.id}
+                          className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors ${
+                            selectedPhysician?.id === physician.id
+                              ? 'bg-primary/10 border border-primary'
+                              : 'hover:bg-muted'
+                          }`}
+                          onClick={() => setSelectedPhysician(physician)}
+                        >
+                          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                            <StethoscopeIcon className="w-5 h-5 text-primary" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium truncate">Dr. {physician.full_name}</p>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {physician.designation} • {physician.email}
+                            </p>
+                          </div>
+                          {selectedPhysician?.id === physician.id && (
+                            <Check className="w-5 h-5 text-primary" />
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  <div className="flex justify-end gap-3 pt-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setIsShareOpen(false);
+                        setSelectedPhysician(null);
+                        setPhysicianSearchTerm('');
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      className="hospi-gradient"
+                      disabled={!selectedPhysician || sharing}
+                      onClick={handleShareWithPhysician}
+                    >
+                      {sharing ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Sharing...
+                        </>
+                      ) : (
+                        <>
+                          <StethoscopeIcon className="w-4 h-4 mr-2" />
+                          Share Access
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
             {record.file_url && (
               <Button variant="outline" asChild>
                 <a href={record.file_url} target="_blank" rel="noopener noreferrer">
@@ -493,7 +587,7 @@ export default function RecordDetail() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Stethoscope className="h-5 w-5 text-purple-500" />
+                    <StethoscopeIcon className="h-5 w-5 text-purple-500" />
                     Diagnoses
                   </CardTitle>
                 </CardHeader>
@@ -642,94 +736,10 @@ export default function RecordDetail() {
         {/* Physician Comments Section */}
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="h-5 w-5 text-primary" />
-                Physician Comments
-              </CardTitle>
-              <Dialog open={isAddCommentOpen} onOpenChange={setIsAddCommentOpen}>
-                <DialogTrigger asChild>
-                  <Button size="sm">
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Comment
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Add Physician Comment</DialogTitle>
-                    <DialogDescription>
-                      Add a comment or note from a physician regarding this record.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <form onSubmit={handleAddComment} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="doctor_name">Doctor's Name *</Label>
-                      <Input
-                        id="doctor_name"
-                        placeholder="e.g., Dr. John Smith"
-                        value={newComment.doctor_name}
-                        onChange={(e) =>
-                          setNewComment({ ...newComment, doctor_name: e.target.value })
-                        }
-                        required
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="comment">Comment *</Label>
-                      <Textarea
-                        id="comment"
-                        placeholder="Enter the physician's comment or notes..."
-                        value={newComment.comment}
-                        onChange={(e) =>
-                          setNewComment({ ...newComment, comment: e.target.value })
-                        }
-                        rows={4}
-                        required
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="status">Status</Label>
-                      <Select
-                        value={newComment.status}
-                        onValueChange={(value) =>
-                          setNewComment({ ...newComment, status: value })
-                        }
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Object.entries(commentStatusLabels).map(([value, label]) => (
-                            <SelectItem key={value} value={value}>
-                              {label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="flex justify-end gap-3 pt-4">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setIsAddCommentOpen(false)}
-                      >
-                        Cancel
-                      </Button>
-                      <Button type="submit" disabled={addingComment}>
-                        {addingComment ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Adding...
-                          </>
-                        ) : (
-                          'Add Comment'
-                        )}
-                      </Button>
-                    </div>
-                  </form>
-                </DialogContent>
-              </Dialog>
-            </div>
+            <CardTitle className="flex items-center gap-2">
+              <MessageSquare className="h-5 w-5 text-primary" />
+              Physician Comments
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {commentsLoading ? (
@@ -741,7 +751,7 @@ export default function RecordDetail() {
               <div className="text-center py-8 text-muted-foreground">
                 <MessageSquare className="h-10 w-10 mx-auto mb-3 opacity-50" />
                 <p>No physician comments yet.</p>
-                <p className="text-sm">Add comments to track physician feedback on this record.</p>
+                <p className="text-sm">Share this record with a physician to receive professional feedback.</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -769,22 +779,12 @@ export default function RecordDetail() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Badge
-                          variant="outline"
-                          className={commentStatusColors[comment.status] || 'bg-muted text-muted-foreground'}
-                        >
-                          {commentStatusLabels[comment.status] || comment.status}
-                        </Badge>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-destructive hover:text-destructive h-8 w-8 p-0"
-                          onClick={() => handleDeleteComment(comment.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
+                      <Badge
+                        variant="outline"
+                        className={commentStatusColors[comment.status] || 'bg-muted text-muted-foreground'}
+                      >
+                        {commentStatusLabels[comment.status] || comment.status}
+                      </Badge>
                     </div>
                     <p className="text-sm text-foreground pl-11">{comment.comment}</p>
                   </div>
