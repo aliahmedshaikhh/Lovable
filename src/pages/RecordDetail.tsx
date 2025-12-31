@@ -709,15 +709,15 @@ export default function RecordDetail() {
                       <tbody>
                         {metadata.labResults.map((lab, i) => (
                           <tr key={i} className="border-b last:border-0">
-                            <td className="py-3 px-3 font-medium">{lab.test}</td>
-                            <td className="py-3 px-3">
+                            <td className="py-2 px-3 text-sm font-medium">{lab.test}</td>
+                            <td className="py-2 px-3 text-sm">
                               {lab.value}
-                              {lab.unit && <span className="text-muted-foreground ml-1">{lab.unit}</span>}
+                              {lab.unit && <span className="text-muted-foreground ml-1 text-xs">{lab.unit}</span>}
                             </td>
-                            <td className="py-3 px-3 text-muted-foreground">{lab.normalRange || '—'}</td>
-                            <td className="py-3 px-3">
+                            <td className="py-2 px-3 text-sm text-muted-foreground">{lab.normalRange || '—'}</td>
+                            <td className="py-2 px-3">
                               {lab.status && (
-                                <Badge variant="outline" className={getStatusColor(lab.status)}>
+                                <Badge variant="outline" className={`text-xs ${getStatusColor(lab.status)}`}>
                                   {lab.status.charAt(0).toUpperCase() + lab.status.slice(1)}
                                 </Badge>
                               )}
