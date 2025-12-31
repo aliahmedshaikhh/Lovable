@@ -9,6 +9,7 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Records from "./pages/Records";
+import RecordDetail from "./pages/RecordDetail";
 import Profile from "./pages/Profile";
 import Sharing from "./pages/Sharing";
 import Notifications from "./pages/Notifications";
@@ -41,7 +42,7 @@ const App = () => (
               <Route path="/auth" element={<Auth />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/dashboard/records" element={<Records />} />
-              <Route path="/dashboard/records/:id" element={<Records />} />
+              <Route path="/dashboard/records/:id" element={<RecordDetail />} />
               <Route path="/dashboard/profile" element={<Profile />} />
               <Route path="/dashboard/sharing" element={<Sharing />} />
               <Route path="/dashboard/notifications" element={<Notifications />} />
