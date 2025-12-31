@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Search, ChevronRight, ChevronDown } from 'lucide-react';
+import { Search, ChevronRight, ChevronDown, ArrowRight } from 'lucide-react';
 
 interface AccessRequest {
   patientId: string;
@@ -26,13 +27,18 @@ interface PatientAccessTableProps {
   requests: AccessRequest[];
   onRequestDataAccess: () => void;
   onViewPatient?: (patientId: string) => void;
+  maxItems?: number;
+  showViewAll?: boolean;
 }
 
 export default function PatientAccessTable({ 
   requests, 
   onRequestDataAccess,
-  onViewPatient 
+  onViewPatient,
+  maxItems = 5,
+  showViewAll = true,
 }: PatientAccessTableProps) {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredRequests = requests.filter(
@@ -40,6 +46,8 @@ export default function PatientAccessTable({
       r.patientId.toLowerCase().includes(searchQuery.toLowerCase()) ||
       r.policyNumber.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const displayedRequests = filteredRequests.slice(0, maxItems);
 
   const getStatusBadge = (status: AccessRequest['status']) => {
     switch (status) {
@@ -55,7 +63,7 @@ export default function PatientAccessTable({
   return (
     <Card className="hospi-card">
       <CardHeader className="pb-4">
-        <CardTitle className="text-lg font-display">Consent-Based Access Requests</CardTitle>
+        <CardTitle className="text-lg font-display">Recent Access Requests</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Search and action row */}
@@ -107,14 +115,14 @@ export default function PatientAccessTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredRequests.length === 0 ? (
+              {displayedRequests.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                     No access requests found
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredRequests.map((request, idx) => (
+                displayedRequests.map((request, idx) => (
                   <TableRow key={idx} className="hover:bg-muted/30">
                     <TableCell className="font-medium">{request.patientId}</TableCell>
                     <TableCell>{request.policyNumber}</TableCell>
@@ -148,6 +156,20 @@ export default function PatientAccessTable({
             </TableBody>
           </Table>
         </div>
+
+        {/* View All Button */}
+        {showViewAll && filteredRequests.length > maxItems && (
+          <div className="flex justify-center pt-2">
+            <Button 
+              variant="outline" 
+              onClick={() => navigate('/insurance/claims')}
+              className="gap-2"
+            >
+              View All Requests ({filteredRequests.length})
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
