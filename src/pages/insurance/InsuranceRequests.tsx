@@ -374,9 +374,9 @@ export default function InsuranceRequests() {
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
             {[
-              { label: 'Total Requests', value: requestCounts.all, icon: Send, color: 'text-primary' },
+              { label: 'Total', value: requestCounts.all, icon: Send, color: 'text-primary' },
               { label: 'Pending', value: requestCounts.pending, icon: Clock, color: 'text-yellow-600' },
               { label: 'Approved', value: requestCounts.approved, icon: CheckCircle, color: 'text-green-600' },
               { label: 'Declined', value: requestCounts.rejected, icon: XCircle, color: 'text-red-600' },
@@ -385,13 +385,13 @@ export default function InsuranceRequests() {
               const Icon = stat.icon;
               return (
                 <Card key={stat.label} className="hospi-card">
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-lg bg-muted ${stat.color}`}>
-                        <Icon className="w-5 h-5" />
+                  <CardContent className="p-3 md:p-4">
+                    <div className="flex items-center gap-2 md:gap-3">
+                      <div className={`p-1.5 md:p-2 rounded-lg bg-muted ${stat.color}`}>
+                        <Icon className="w-4 h-4 md:w-5 md:h-5" />
                       </div>
                       <div>
-                        <p className="text-2xl font-bold">{stat.value}</p>
+                        <p className="text-xl md:text-2xl font-bold">{stat.value}</p>
                         <p className="text-xs text-muted-foreground">{stat.label}</p>
                       </div>
                     </div>
@@ -403,20 +403,20 @@ export default function InsuranceRequests() {
 
           {/* Requests Table */}
           <Card className="hospi-card">
-            <CardHeader>
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <CardTitle className="flex items-center gap-2">
-                  <FileText className="w-5 h-5" />
-                  All Data Requests
-                </CardTitle>
-                <div className="flex items-center gap-3">
-                  <div className="relative">
+            <CardHeader className="pb-3">
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <CardTitle className="flex items-center gap-2 text-lg md:text-xl">
+                    <FileText className="w-5 h-5" />
+                    All Data Requests
+                  </CardTitle>
+                  <div className="relative w-full sm:w-auto">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
                       placeholder="Search requests..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10 w-64"
+                      className="pl-10 w-full sm:w-64"
                     />
                   </div>
                 </div>
@@ -424,13 +424,15 @@ export default function InsuranceRequests() {
             </CardHeader>
             <CardContent>
               <Tabs value={statusFilter} onValueChange={setStatusFilter}>
-                <TabsList className="mb-4">
-                  <TabsTrigger value="all">All ({requestCounts.all})</TabsTrigger>
-                  <TabsTrigger value="pending">Pending ({requestCounts.pending})</TabsTrigger>
-                  <TabsTrigger value="approved">Approved ({requestCounts.approved})</TabsTrigger>
-                  <TabsTrigger value="rejected">Declined ({requestCounts.rejected})</TabsTrigger>
-                  <TabsTrigger value="expired">Expired ({requestCounts.expired})</TabsTrigger>
-                </TabsList>
+                <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
+                  <TabsList className="mb-4 w-max md:w-auto">
+                    <TabsTrigger value="all" className="text-xs md:text-sm">All ({requestCounts.all})</TabsTrigger>
+                    <TabsTrigger value="pending" className="text-xs md:text-sm">Pending ({requestCounts.pending})</TabsTrigger>
+                    <TabsTrigger value="approved" className="text-xs md:text-sm">Approved ({requestCounts.approved})</TabsTrigger>
+                    <TabsTrigger value="rejected" className="text-xs md:text-sm">Declined ({requestCounts.rejected})</TabsTrigger>
+                    <TabsTrigger value="expired" className="text-xs md:text-sm">Expired ({requestCounts.expired})</TabsTrigger>
+                  </TabsList>
+                </div>
 
                 <TabsContent value={statusFilter} className="mt-0">
                   {isLoading ? (
@@ -442,62 +444,118 @@ export default function InsuranceRequests() {
                       <p className="text-sm mt-1">Send your first request to get started</p>
                     </div>
                   ) : (
-                    <div className="rounded-lg border overflow-hidden">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="bg-muted/50">
-                            <TableHead>Patient ID</TableHead>
-                            <TableHead>Purpose</TableHead>
-                            <TableHead>Data Scope</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead>Sent</TableHead>
-                            <TableHead>Expires</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {filteredRequests?.map(request => {
-                            const statusConfig = STATUS_CONFIG[request.status as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.pending;
-                            const StatusIcon = statusConfig.icon;
-                            return (
-                              <TableRow key={request.id}>
-                                <TableCell className="font-mono text-sm">
-                                  {request.patient_user_id.slice(0, 8)}...
-                                </TableCell>
-                                <TableCell className="max-w-xs truncate">
-                                  {request.purpose}
-                                </TableCell>
-                                <TableCell>
-                                  <div className="flex flex-wrap gap-1">
-                                    {request.requested_data_scope.slice(0, 2).map((scope: string) => (
-                                      <Badge key={scope} variant="outline" className="text-xs">
-                                        {scope.replace('_', ' ')}
-                                      </Badge>
-                                    ))}
-                                    {request.requested_data_scope.length > 2 && (
-                                      <Badge variant="outline" className="text-xs">
-                                        +{request.requested_data_scope.length - 2}
-                                      </Badge>
-                                    )}
-                                  </div>
-                                </TableCell>
-                                <TableCell>
-                                  <Badge className={`gap-1 ${statusConfig.color}`}>
-                                    <StatusIcon className="w-3 h-3" />
-                                    {statusConfig.label}
+                    <>
+                      {/* Desktop Table View */}
+                      <div className="hidden lg:block rounded-lg border overflow-hidden">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="bg-muted/50">
+                              <TableHead>Patient</TableHead>
+                              <TableHead>Purpose</TableHead>
+                              <TableHead>Data Scope</TableHead>
+                              <TableHead>Status</TableHead>
+                              <TableHead>Sent</TableHead>
+                              <TableHead>Expires</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {filteredRequests?.map(request => {
+                              const statusConfig = STATUS_CONFIG[request.status as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.pending;
+                              const StatusIcon = statusConfig.icon;
+                              return (
+                                <TableRow key={request.id}>
+                                  <TableCell className="font-medium text-sm">
+                                    {request.patient_user_id.split('@')[0]}
+                                  </TableCell>
+                                  <TableCell className="max-w-xs">
+                                    <p className="truncate text-sm">{request.purpose}</p>
+                                  </TableCell>
+                                  <TableCell>
+                                    <div className="flex flex-wrap gap-1">
+                                      {request.requested_data_scope.slice(0, 2).map((scope: string) => (
+                                        <Badge key={scope} variant="outline" className="text-xs">
+                                          {scope.replace('_', ' ')}
+                                        </Badge>
+                                      ))}
+                                      {request.requested_data_scope.length > 2 && (
+                                        <Badge variant="outline" className="text-xs">
+                                          +{request.requested_data_scope.length - 2}
+                                        </Badge>
+                                      )}
+                                    </div>
+                                  </TableCell>
+                                  <TableCell>
+                                    <Badge className={`gap-1 ${statusConfig.color}`}>
+                                      <StatusIcon className="w-3 h-3" />
+                                      {statusConfig.label}
+                                    </Badge>
+                                  </TableCell>
+                                  <TableCell className="text-muted-foreground text-sm">
+                                    {format(new Date(request.created_at), 'MMM d, yyyy')}
+                                  </TableCell>
+                                  <TableCell className="text-muted-foreground text-sm">
+                                    {format(new Date(request.expires_at), 'MMM d, yyyy')}
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                          </TableBody>
+                        </Table>
+                      </div>
+
+                      {/* Mobile Card View */}
+                      <div className="lg:hidden space-y-3">
+                        {filteredRequests?.map(request => {
+                          const statusConfig = STATUS_CONFIG[request.status as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.pending;
+                          const StatusIcon = statusConfig.icon;
+                          return (
+                            <div key={request.id} className="p-4 rounded-lg border bg-card">
+                              <div className="flex items-start justify-between gap-3 mb-3">
+                                <div className="flex-1 min-w-0">
+                                  <p className="font-medium text-sm truncate">
+                                    {request.patient_user_id.split('@')[0]}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {request.patient_user_id}
+                                  </p>
+                                </div>
+                                <Badge className={`gap-1 shrink-0 ${statusConfig.color}`}>
+                                  <StatusIcon className="w-3 h-3" />
+                                  {statusConfig.label}
+                                </Badge>
+                              </div>
+                              
+                              <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                                {request.purpose}
+                              </p>
+                              
+                              <div className="flex flex-wrap gap-1 mb-3">
+                                {request.requested_data_scope.slice(0, 3).map((scope: string) => (
+                                  <Badge key={scope} variant="outline" className="text-xs">
+                                    {scope.replace('_', ' ')}
                                   </Badge>
-                                </TableCell>
-                                <TableCell className="text-muted-foreground text-sm">
-                                  {format(new Date(request.created_at), 'MMM d, yyyy')}
-                                </TableCell>
-                                <TableCell className="text-muted-foreground text-sm">
-                                  {format(new Date(request.expires_at), 'MMM d, yyyy')}
-                                </TableCell>
-                              </TableRow>
-                            );
-                          })}
-                        </TableBody>
-                      </Table>
-                    </div>
+                                ))}
+                                {request.requested_data_scope.length > 3 && (
+                                  <Badge variant="outline" className="text-xs">
+                                    +{request.requested_data_scope.length - 3}
+                                  </Badge>
+                                )}
+                              </div>
+                              
+                              <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t">
+                                <span className="flex items-center gap-1">
+                                  <Calendar className="w-3 h-3" />
+                                  Sent: {format(new Date(request.created_at), 'MMM d')}
+                                </span>
+                                <span>
+                                  Expires: {format(new Date(request.expires_at), 'MMM d, yyyy')}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </>
                   )}
                 </TabsContent>
               </Tabs>
