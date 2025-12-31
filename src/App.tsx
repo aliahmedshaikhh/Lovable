@@ -37,6 +37,13 @@ import PhysicianPatientDetail from "./pages/physician/PhysicianPatientDetail";
 import PhysicianRecordView from "./pages/physician/PhysicianRecordView";
 import PhysicianComments from "./pages/physician/PhysicianComments";
 import PhysicianSettings from "./pages/physician/PhysicianSettings";
+import InsuranceAuth from "./pages/insurance/InsuranceAuth";
+import InsurancePending from "./pages/insurance/InsurancePending";
+import InsuranceDashboard from "./pages/insurance/InsuranceDashboard";
+import InsuranceClaimsManagement from "./pages/insurance/InsuranceClaimsManagement";
+import InsuranceRequests from "./pages/insurance/InsuranceRequests";
+import InsuranceAuditLogs from "./pages/insurance/InsuranceAuditLogs";
+import InsuranceSettings from "./pages/insurance/InsuranceSettings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -82,6 +89,13 @@ const App = () => (
               <Route path="/physician/records/:recordId" element={<PhysicianRecordView />} />
               <Route path="/physician/comments" element={<PhysicianComments />} />
               <Route path="/physician/settings" element={<PhysicianSettings />} />
+              <Route path="/insurance/auth" element={<InsuranceAuth />} />
+              <Route path="/insurance/pending" element={<InsurancePending />} />
+              <Route path="/insurance/dashboard" element={<InsuranceDashboard />} />
+              <Route path="/insurance/claims" element={<InsuranceClaimsManagement />} />
+              <Route path="/insurance/requests" element={<InsuranceRequests />} />
+              <Route path="/insurance/audit-logs" element={<InsuranceAuditLogs />} />
+              <Route path="/insurance/settings" element={<InsuranceSettings />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </PushNotificationProvider>
