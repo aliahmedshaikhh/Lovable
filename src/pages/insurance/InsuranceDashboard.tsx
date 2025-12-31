@@ -50,7 +50,7 @@ export default function InsuranceDashboard() {
   const [loading, setLoading] = useState(true);
   const [selectedPatient, setSelectedPatient] = useState<PatientSummaryData | null>(null);
 
-  // Sample data for demo - more realistic patient access requests
+  // Sample data for demo - realistic patient access requests
   const accessRequests = [
     { patientId: 'PAT-2024-001', policyNumber: 'HLT-78901-A', requestType: 'Full Medical History', status: 'pending' as const, onView: () => handleViewPatient('PAT-2024-001') },
     { patientId: 'PAT-2024-002', policyNumber: 'HLT-45612-B', requestType: 'Lab Results Only', status: 'approved' as const, onView: () => handleViewPatient('PAT-2024-002') },
@@ -60,6 +60,10 @@ export default function InsuranceDashboard() {
     { patientId: 'PAT-2024-006', policyNumber: 'HLT-55678-F', requestType: 'Specialist Notes', status: 'approved' as const, onView: () => handleViewPatient('PAT-2024-006') },
     { patientId: 'PAT-2024-007', policyNumber: 'HLT-87432-G', requestType: 'Full Medical History', status: 'pending' as const, onView: () => handleViewPatient('PAT-2024-007') },
     { patientId: 'PAT-2024-008', policyNumber: 'HLT-22109-H', requestType: 'Lab Results Only', status: 'rejected' as const, onView: () => {}, onRetry: () => {} },
+    { patientId: 'PAT-2024-009', policyNumber: 'HLT-33456-I', requestType: 'Emergency Records', status: 'approved' as const, onView: () => handleViewPatient('PAT-2024-009') },
+    { patientId: 'PAT-2024-010', policyNumber: 'HLT-44789-J', requestType: 'Chronic Care Summary', status: 'pending' as const, onView: () => handleViewPatient('PAT-2024-010') },
+    { patientId: 'PAT-2024-011', policyNumber: 'HLT-55123-K', requestType: 'Full Medical History', status: 'approved' as const, onView: () => handleViewPatient('PAT-2024-011') },
+    { patientId: 'PAT-2024-012', policyNumber: 'HLT-66890-L', requestType: 'Mental Health Records', status: 'pending' as const, onView: () => handleViewPatient('PAT-2024-012') },
   ];
 
   const chronicConditionsData = [
