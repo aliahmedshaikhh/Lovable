@@ -40,6 +40,8 @@ import {
   Edit3,
   Stethoscope,
   Search,
+  Users,
+  Filter,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -119,6 +121,9 @@ export default function Sharing() {
   const [physicianSearchTerm, setPhysicianSearchTerm] = useState('');
   const [selectedPhysician, setSelectedPhysician] = useState<PhysicianProfile | null>(null);
   const [selectedRecordForPhysician, setSelectedRecordForPhysician] = useState<string>('');
+
+  // Family member filter
+  const [familyMemberFilter, setFamilyMemberFilter] = useState<string>('all');
 
   const [shareForm, setShareForm] = useState({
     email: '',
@@ -308,6 +313,31 @@ export default function Sharing() {
   const revokedShares = accessLogs.filter((log) => log.revoked);
   const activePhysicianShares = physicianShares.filter((s) => s.status === 'active');
   const revokedPhysicianShares = physicianShares.filter((s) => s.status === 'revoked');
+
+  // Filter physician shares by family member
+  const getRecordFamilyMemberId = (recordId: string | null): string | null => {
+    if (!recordId) return null;
+    const record = records.find(r => r.id === recordId);
+    return record?.family_member_id || null;
+  };
+
+  const filteredActivePhysicianShares = activePhysicianShares.filter((share) => {
+    if (familyMemberFilter === 'all') return true;
+    if (familyMemberFilter === 'personal') {
+      // Show shares for personal records (no family_member_id) or all records (null record_id)
+      return !share.record_id || !getRecordFamilyMemberId(share.record_id);
+    }
+    // Show shares for specific family member
+    return getRecordFamilyMemberId(share.record_id) === familyMemberFilter || !share.record_id;
+  });
+
+  const filteredRevokedPhysicianShares = revokedPhysicianShares.filter((share) => {
+    if (familyMemberFilter === 'all') return true;
+    if (familyMemberFilter === 'personal') {
+      return !share.record_id || !getRecordFamilyMemberId(share.record_id);
+    }
+    return getRecordFamilyMemberId(share.record_id) === familyMemberFilter || !share.record_id;
+  });
 
   if (authLoading) {
     return (
@@ -618,7 +648,33 @@ export default function Sharing() {
 
           {/* Physician Access Tab */}
           <TabsContent value="physicians" className="space-y-6">
-            <div className="flex justify-end">
+            {/* Filter and Share Button Row */}
+            <div className="flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
+              {/* Family Member Filter */}
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Filter className="w-4 h-4" />
+                  <span>Filter by:</span>
+                </div>
+                <Select value={familyMemberFilter} onValueChange={setFamilyMemberFilter}>
+                  <SelectTrigger className="w-[200px]">
+                    <SelectValue placeholder="All members" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Members</SelectItem>
+                    <SelectItem value="personal">Personal Records</SelectItem>
+                    {familyMembers.map((member) => (
+                      <SelectItem key={member.id} value={member.id}>
+                        <div className="flex items-center gap-2">
+                          <Users className="w-3 h-3" />
+                          {member.full_name} ({member.relationship})
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               <Dialog open={isPhysicianShareOpen} onOpenChange={setIsPhysicianShareOpen}>
                 <DialogTrigger asChild>
                   <Button className="hospi-gradient" disabled={records.length === 0}>
@@ -768,7 +824,16 @@ export default function Sharing() {
                     <Stethoscope className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <CardTitle>Physicians with Access</CardTitle>
+                    <CardTitle>
+                      Physicians with Access
+                      {familyMemberFilter !== 'all' && (
+                        <Badge variant="secondary" className="ml-2 text-xs font-normal">
+                          {familyMemberFilter === 'personal' 
+                            ? 'Personal Records' 
+                            : familyMembers.find(m => m.id === familyMemberFilter)?.full_name}
+                        </Badge>
+                      )}
+                    </CardTitle>
                     <CardDescription>
                       Verified physicians who can view your records and leave comments
                     </CardDescription>
@@ -782,12 +847,16 @@ export default function Sharing() {
                       <Skeleton key={i} className="h-20" />
                     ))}
                   </div>
-                ) : activePhysicianShares.length === 0 ? (
+                ) : filteredActivePhysicianShares.length === 0 ? (
                   <div className="text-center py-12">
                     <Stethoscope className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                    <h3 className="font-semibold text-lg mb-2">No physician access</h3>
+                    <h3 className="font-semibold text-lg mb-2">
+                      {familyMemberFilter !== 'all' ? 'No physician access for this filter' : 'No physician access'}
+                    </h3>
                     <p className="text-muted-foreground mb-4">
-                      Share your records with verified physicians for professional review
+                      {familyMemberFilter !== 'all' 
+                        ? 'No physicians have access to these records'
+                        : 'Share your records with verified physicians for professional review'}
                     </p>
                     {records.length > 0 && (
                       <Button onClick={() => setIsPhysicianShareOpen(true)} className="hospi-gradient">
@@ -798,8 +867,10 @@ export default function Sharing() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {activePhysicianShares.map((share) => {
+                    {filteredActivePhysicianShares.map((share) => {
                       const physician = physicians.find(p => p.user_id === share.physician_user_id);
+                      const familyMemberId = getRecordFamilyMemberId(share.record_id);
+                      const familyMember = familyMemberId ? familyMembers.find(m => m.id === familyMemberId) : null;
                       return (
                         <div
                           key={share.id}
@@ -812,10 +883,19 @@ export default function Sharing() {
                             <p className="font-medium truncate">
                               Dr. {physician?.full_name || 'Unknown Physician'}
                             </p>
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                               <span>{physician?.designation}</span>
                               <span>•</span>
                               <span>{share.medical_records?.title || 'All Records'}</span>
+                              {familyMember && (
+                                <>
+                                  <span>•</span>
+                                  <span className="flex items-center gap-1">
+                                    <Users className="w-3 h-3" />
+                                    {familyMember.full_name}
+                                  </span>
+                                </>
+                              )}
                             </div>
                           </div>
                           <div className="flex items-center gap-3">
@@ -844,7 +924,7 @@ export default function Sharing() {
             </Card>
 
             {/* Revoked Physician Access */}
-            {revokedPhysicianShares.length > 0 && (
+            {filteredRevokedPhysicianShares.length > 0 && (
               <Card className="hospi-card">
                 <CardHeader>
                   <div className="flex items-center gap-3">
@@ -859,8 +939,10 @@ export default function Sharing() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {revokedPhysicianShares.slice(0, 5).map((share) => {
+                    {filteredRevokedPhysicianShares.slice(0, 5).map((share) => {
                       const physician = physicians.find(p => p.user_id === share.physician_user_id);
+                      const familyMemberId = getRecordFamilyMemberId(share.record_id);
+                      const familyMember = familyMemberId ? familyMembers.find(m => m.id === familyMemberId) : null;
                       return (
                         <div
                           key={share.id}
@@ -873,8 +955,17 @@ export default function Sharing() {
                             <p className="font-medium truncate">
                               Dr. {physician?.full_name || 'Unknown Physician'}
                             </p>
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                               <span>{share.medical_records?.title || 'All Records'}</span>
+                              {familyMember && (
+                                <>
+                                  <span>•</span>
+                                  <span className="flex items-center gap-1">
+                                    <Users className="w-3 h-3" />
+                                    {familyMember.full_name}
+                                  </span>
+                                </>
+                              )}
                               <span>•</span>
                               <span>Revoked</span>
                             </div>
