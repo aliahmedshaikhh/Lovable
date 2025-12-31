@@ -11,6 +11,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
+import {
   Heart,
   LayoutDashboard,
   FileText,
@@ -21,8 +26,10 @@ import {
   Menu,
   X,
   Users,
-  FileCheck,
   Shield,
+  ChevronDown,
+  FileCheck,
+  Building,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -35,16 +42,23 @@ const navItems = [
   { icon: FileText, label: 'Records', href: '/dashboard/records' },
   { icon: Users, label: 'Family', href: '/dashboard/family' },
   { icon: Share2, label: 'Sharing', href: '/dashboard/sharing' },
-  { icon: Shield, label: 'Consents', href: '/dashboard/consents' },
-  { icon: FileCheck, label: 'Claims', href: '/dashboard/claims' },
   { icon: Bell, label: 'Notifications', href: '/dashboard/notifications' },
   { icon: User, label: 'Profile', href: '/dashboard/profile' },
+];
+
+const insuranceItems = [
+  { icon: FileCheck, label: 'Claims', href: '/dashboard/claims' },
+  { icon: Shield, label: 'Consents', href: '/dashboard/consents' },
 ];
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user, signOut } = useAuth();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [insuranceOpen, setInsuranceOpen] = useState(
+    location.pathname.includes('/dashboard/claims') || 
+    location.pathname.includes('/dashboard/consents')
+  );
 
   const initials = user?.user_metadata?.full_name
     ? user.user_metadata.full_name
@@ -53,6 +67,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         .join('')
         .toUpperCase()
     : user?.email?.[0].toUpperCase() || 'U';
+
+  const isInsuranceActive = insuranceItems.some(item => location.pathname === item.href);
 
   return (
     <div className="min-h-screen bg-background">
@@ -88,9 +104,77 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 p-4 mt-16 lg:mt-0">
-            <ul className="space-y-2">
-              {navItems.map((item) => {
+          <nav className="flex-1 p-4 mt-16 lg:mt-0 overflow-y-auto">
+            <ul className="space-y-1">
+              {navItems.slice(0, 4).map((item) => {
+                const isActive = location.pathname === item.href;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      to={item.href}
+                      onClick={() => setSidebarOpen(false)}
+                      className={cn(
+                        'flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all duration-200',
+                        isActive
+                          ? 'bg-primary text-primary-foreground'
+                          : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                      )}
+                    >
+                      <item.icon className="w-5 h-5" />
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+
+              {/* Insurance Collapsible */}
+              <li>
+                <Collapsible open={insuranceOpen} onOpenChange={setInsuranceOpen}>
+                  <CollapsibleTrigger asChild>
+                    <button
+                      className={cn(
+                        'flex items-center justify-between w-full px-4 py-3 rounded-lg font-medium transition-all duration-200',
+                        isInsuranceActive
+                          ? 'bg-primary/10 text-primary'
+                          : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                      )}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Building className="w-5 h-5" />
+                        Insurance
+                      </div>
+                      <ChevronDown className={cn(
+                        'w-4 h-4 transition-transform duration-200',
+                        insuranceOpen && 'rotate-180'
+                      )} />
+                    </button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="mt-1 ml-4 space-y-1">
+                    {insuranceItems.map((item) => {
+                      const isActive = location.pathname === item.href;
+                      return (
+                        <Link
+                          key={item.href}
+                          to={item.href}
+                          onClick={() => setSidebarOpen(false)}
+                          className={cn(
+                            'flex items-center gap-3 px-4 py-2.5 rounded-lg font-medium transition-all duration-200 text-sm',
+                            isActive
+                              ? 'bg-primary text-primary-foreground'
+                              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                          )}
+                        >
+                          <item.icon className="w-4 h-4" />
+                          {item.label}
+                        </Link>
+                      );
+                    })}
+                  </CollapsibleContent>
+                </Collapsible>
+              </li>
+
+              {/* Remaining nav items */}
+              {navItems.slice(4).map((item) => {
                 const isActive = location.pathname === item.href;
                 return (
                   <li key={item.href}>
