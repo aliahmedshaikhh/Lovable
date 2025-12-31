@@ -20,6 +20,11 @@ import {
   LogOut,
   Menu,
   X,
+  Upload,
+  Send,
+  BarChart3,
+  Bell,
+  ShieldCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -30,9 +35,13 @@ interface HospitalLayoutProps {
 }
 
 const navItems = [
-  { icon: LayoutDashboard, label: 'Dashboard', href: '/hospital/dashboard' },
-  { icon: Search, label: 'Find Patients', href: '/hospital/patients' },
-  { icon: FileText, label: 'Data Requests', href: '/hospital/requests' },
+  { icon: LayoutDashboard, label: 'Overview', href: '/hospital/dashboard' },
+  { icon: Search, label: 'Patient Records', href: '/hospital/patients' },
+  { icon: Upload, label: 'Upload Records', href: '/hospital/upload' },
+  { icon: Send, label: 'Requests', href: '/hospital/requests' },
+  { icon: BarChart3, label: 'Analytics', href: '/hospital/analytics' },
+  { icon: Bell, label: 'Notifications', href: '/hospital/notifications' },
+  { icon: ShieldCheck, label: 'Compliance', href: '/hospital/compliance' },
   { icon: Settings, label: 'Settings', href: '/hospital/settings' },
 ];
 
