@@ -138,6 +138,51 @@ export type Database = {
           },
         ]
       }
+      family_members: {
+        Row: {
+          allergies: string[] | null
+          blood_type: string | null
+          created_at: string
+          date_of_birth: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
+          full_name: string
+          gender: string | null
+          id: string
+          relationship: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          allergies?: string[] | null
+          blood_type?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          full_name: string
+          gender?: string | null
+          id?: string
+          relationship: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          allergies?: string[] | null
+          blood_type?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          full_name?: string
+          gender?: string | null
+          id?: string
+          relationship?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       hospital_profiles: {
         Row: {
           address: string | null
@@ -210,6 +255,7 @@ export type Database = {
           blockchain_hash: string | null
           created_at: string
           description: string | null
+          family_member_id: string | null
           file_name: string | null
           file_size: number | null
           file_url: string | null
@@ -226,6 +272,7 @@ export type Database = {
           blockchain_hash?: string | null
           created_at?: string
           description?: string | null
+          family_member_id?: string | null
           file_name?: string | null
           file_size?: number | null
           file_url?: string | null
@@ -242,6 +289,7 @@ export type Database = {
           blockchain_hash?: string | null
           created_at?: string
           description?: string | null
+          family_member_id?: string | null
           file_name?: string | null
           file_size?: number | null
           file_url?: string | null
@@ -253,7 +301,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "medical_records_family_member_id_fkey"
+            columns: ["family_member_id"]
+            isOneToOne: false
+            referencedRelation: "family_members"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       patient_physician_shares: {
         Row: {

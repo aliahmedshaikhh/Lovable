@@ -13,6 +13,8 @@ import RecordDetail from "./pages/RecordDetail";
 import Profile from "./pages/Profile";
 import Sharing from "./pages/Sharing";
 import Notifications from "./pages/Notifications";
+import Family from "./pages/Family";
+import FamilyMemberRecords from "./pages/FamilyMemberRecords";
 import HospitalAuth from "./pages/hospital/HospitalAuth";
 import HospitalPending from "./pages/hospital/HospitalPending";
 import HospitalDashboard from "./pages/hospital/HospitalDashboard";
@@ -55,6 +57,8 @@ const App = () => (
               <Route path="/dashboard/profile" element={<Profile />} />
               <Route path="/dashboard/sharing" element={<Sharing />} />
               <Route path="/dashboard/notifications" element={<Notifications />} />
+              <Route path="/dashboard/family" element={<Family />} />
+              <Route path="/dashboard/family/:memberId/records" element={<FamilyMemberRecords />} />
               <Route path="/hospital/auth" element={<HospitalAuth />} />
               <Route path="/hospital/pending" element={<HospitalPending />} />
               <Route path="/hospital/dashboard" element={<HospitalDashboard />} />

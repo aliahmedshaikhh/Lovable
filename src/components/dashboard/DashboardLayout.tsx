@@ -20,6 +20,7 @@ import {
   LogOut,
   Menu,
   X,
+  Users,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -30,6 +31,7 @@ interface DashboardLayoutProps {
 const navItems = [
   { icon: LayoutDashboard, label: 'Dashboard', href: '/dashboard' },
   { icon: FileText, label: 'Records', href: '/dashboard/records' },
+  { icon: Users, label: 'Family', href: '/dashboard/family' },
   { icon: Share2, label: 'Sharing', href: '/dashboard/sharing' },
   { icon: Bell, label: 'Notifications', href: '/dashboard/notifications' },
   { icon: User, label: 'Profile', href: '/dashboard/profile' },
