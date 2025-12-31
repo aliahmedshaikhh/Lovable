@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import PatientNotifications from '@/components/patient/PatientNotifications';
+import InsuranceConsentRequests from '@/components/patient/InsuranceConsentRequests';
 import StatsCards from '@/components/dashboard/StatsCards';
 import HealthScoreCard from '@/components/dashboard/HealthScoreCard';
 import RecentRecordsCard from '@/components/dashboard/RecentRecordsCard';
@@ -148,6 +149,9 @@ export default function Dashboard() {
 
         {/* Pending Requests Notifications */}
         <PatientNotifications />
+        
+        {/* Insurance Data Requests */}
+        <InsuranceConsentRequests />
 
         {/* Stats Cards Row */}
         <StatsCards
