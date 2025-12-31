@@ -23,8 +23,17 @@ import AdminAuth from "./pages/admin/AdminAuth";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import UserManagement from "./pages/admin/UserManagement";
 import HospitalApprovals from "./pages/admin/HospitalApprovals";
+import PhysicianApprovals from "./pages/admin/PhysicianApprovals";
 import Analytics from "./pages/admin/Analytics";
 import AuditLogs from "./pages/admin/AuditLogs";
+import PhysicianAuth from "./pages/physician/PhysicianAuth";
+import PhysicianPending from "./pages/physician/PhysicianPending";
+import PhysicianDashboard from "./pages/physician/PhysicianDashboard";
+import PhysicianPatients from "./pages/physician/PhysicianPatients";
+import PhysicianPatientDetail from "./pages/physician/PhysicianPatientDetail";
+import PhysicianRecordView from "./pages/physician/PhysicianRecordView";
+import PhysicianComments from "./pages/physician/PhysicianComments";
+import PhysicianSettings from "./pages/physician/PhysicianSettings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -56,8 +65,17 @@ const App = () => (
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/users" element={<UserManagement />} />
               <Route path="/admin/hospitals" element={<HospitalApprovals />} />
+              <Route path="/admin/physicians" element={<PhysicianApprovals />} />
               <Route path="/admin/analytics" element={<Analytics />} />
               <Route path="/admin/logs" element={<AuditLogs />} />
+              <Route path="/physician/auth" element={<PhysicianAuth />} />
+              <Route path="/physician/pending" element={<PhysicianPending />} />
+              <Route path="/physician/dashboard" element={<PhysicianDashboard />} />
+              <Route path="/physician/patients" element={<PhysicianPatients />} />
+              <Route path="/physician/patients/:patientId" element={<PhysicianPatientDetail />} />
+              <Route path="/physician/records/:recordId" element={<PhysicianRecordView />} />
+              <Route path="/physician/comments" element={<PhysicianComments />} />
+              <Route path="/physician/settings" element={<PhysicianSettings />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </PushNotificationProvider>
