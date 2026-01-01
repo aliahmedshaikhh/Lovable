@@ -34,6 +34,8 @@ const navItems = [
   { icon: LayoutDashboard, label: 'Dashboard', href: '/admin/dashboard' },
   { icon: Users, label: 'User Management', href: '/admin/users' },
   { icon: Building2, label: 'Hospital Approvals', href: '/admin/hospitals' },
+  { icon: Shield, label: 'Physician Approvals', href: '/admin/physicians' },
+  { icon: Shield, label: 'Insurance Approvals', href: '/admin/insurance' },
   { icon: BarChart3, label: 'Analytics', href: '/admin/analytics' },
   { icon: History, label: 'Audit Logs', href: '/admin/logs' },
 ];

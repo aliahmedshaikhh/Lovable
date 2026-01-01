@@ -33,6 +33,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import UserManagement from "./pages/admin/UserManagement";
 import HospitalApprovals from "./pages/admin/HospitalApprovals";
 import PhysicianApprovals from "./pages/admin/PhysicianApprovals";
+import InsuranceApprovals from "./pages/admin/InsuranceApprovals";
 import Analytics from "./pages/admin/Analytics";
 import AuditLogs from "./pages/admin/AuditLogs";
 import PhysicianAuth from "./pages/physician/PhysicianAuth";
@@ -94,6 +95,7 @@ const App = () => (
               <Route path="/admin/users" element={<UserManagement />} />
               <Route path="/admin/hospitals" element={<HospitalApprovals />} />
               <Route path="/admin/physicians" element={<PhysicianApprovals />} />
+              <Route path="/admin/insurance" element={<InsuranceApprovals />} />
               <Route path="/admin/analytics" element={<Analytics />} />
               <Route path="/admin/logs" element={<AuditLogs />} />
               <Route path="/physician/auth" element={<PhysicianAuth />} />
