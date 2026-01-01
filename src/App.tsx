@@ -21,6 +21,7 @@ import HospitalAuth from "./pages/hospital/HospitalAuth";
 import HospitalPending from "./pages/hospital/HospitalPending";
 import HospitalDashboard from "./pages/hospital/HospitalDashboard";
 import FindPatients from "./pages/hospital/FindPatients";
+import HospitalPatients from "./pages/hospital/HospitalPatients";
 import HospitalRequests from "./pages/hospital/HospitalRequests";
 import HospitalSettings from "./pages/hospital/HospitalSettings";
 import HospitalUploadRecords from "./pages/hospital/HospitalUploadRecords";
@@ -80,7 +81,8 @@ const App = () => (
               <Route path="/hospital/auth" element={<HospitalAuth />} />
               <Route path="/hospital/pending" element={<HospitalPending />} />
               <Route path="/hospital/dashboard" element={<HospitalDashboard />} />
-              <Route path="/hospital/patients" element={<FindPatients />} />
+              <Route path="/hospital/patients" element={<HospitalPatients />} />
+              <Route path="/hospital/find-patients" element={<FindPatients />} />
               <Route path="/hospital/upload" element={<HospitalUploadRecords />} />
               <Route path="/hospital/requests" element={<HospitalRequests />} />
               <Route path="/hospital/analytics" element={<HospitalAnalytics />} />
