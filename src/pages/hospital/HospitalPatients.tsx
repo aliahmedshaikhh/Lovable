@@ -1,12 +1,22 @@
 import { useState } from "react";
 import HospitalLayout from "@/components/hospital/HospitalLayout";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
+import { Progress } from "@/components/ui/progress";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { 
   Search, 
   User, 
@@ -21,9 +31,10 @@ import {
   AlertCircle,
   Clock,
   ChevronRight,
-  X,
   Download,
-  Eye
+  Eye,
+  Filter,
+  Pill
 } from "lucide-react";
 
 interface Patient {
@@ -41,6 +52,8 @@ interface Patient {
   lastVisit: string;
   totalRecords: number;
   status: "active" | "inactive" | "critical";
+  healthScore: number;
+  currentMedications: string[];
   records: PatientRecord[];
 }
 
@@ -69,6 +82,8 @@ const dummyPatients: Patient[] = [
     lastVisit: "2024-01-10",
     totalRecords: 15,
     status: "active",
+    healthScore: 78,
+    currentMedications: ["Metformin", "Lisinopril"],
     records: [
       { id: "R001", type: "lab", title: "Complete Blood Count", date: "2024-01-10", provider: "Dr. Wilson", status: "complete" },
       { id: "R002", type: "imaging", title: "Chest X-Ray", date: "2024-01-08", provider: "Dr. Chen", status: "complete" },
@@ -90,6 +105,8 @@ const dummyPatients: Patient[] = [
     lastVisit: "2024-01-12",
     totalRecords: 8,
     status: "critical",
+    healthScore: 45,
+    currentMedications: ["Aspirin", "Atorvastatin", "Metoprolol"],
     records: [
       { id: "R004", type: "notes", title: "Emergency Visit Notes", date: "2024-01-12", provider: "Dr. Adams", status: "reviewed" },
       { id: "R005", type: "lab", title: "Metabolic Panel", date: "2024-01-12", provider: "Dr. Adams", status: "complete" },
@@ -110,10 +127,11 @@ const dummyPatients: Patient[] = [
     lastVisit: "2024-01-05",
     totalRecords: 22,
     status: "active",
+    healthScore: 82,
+    currentMedications: ["Gabapentin"],
     records: [
       { id: "R006", type: "imaging", title: "MRI Brain Scan", date: "2024-01-05", provider: "Dr. Patel", status: "complete" },
       { id: "R007", type: "notes", title: "Neurology Consultation", date: "2024-01-05", provider: "Dr. Patel", status: "complete" },
-      { id: "R008", type: "prescription", title: "New Medication", date: "2024-01-05", provider: "Dr. Patel", status: "complete" },
     ]
   },
   {
@@ -131,6 +149,8 @@ const dummyPatients: Patient[] = [
     lastVisit: "2024-01-08",
     totalRecords: 5,
     status: "active",
+    healthScore: 91,
+    currentMedications: ["Levothyroxine"],
     records: [
       { id: "R009", type: "lab", title: "Thyroid Panel", date: "2024-01-08", provider: "Dr. Lee", status: "pending" },
     ]
@@ -150,6 +170,8 @@ const dummyPatients: Patient[] = [
     lastVisit: "2023-12-20",
     totalRecords: 35,
     status: "inactive",
+    healthScore: 65,
+    currentMedications: ["Omeprazole", "Simvastatin"],
     records: [
       { id: "R010", type: "notes", title: "Annual Checkup", date: "2023-12-20", provider: "Dr. Garcia", status: "complete" },
       { id: "R011", type: "lab", title: "Lipid Panel", date: "2023-12-20", provider: "Dr. Garcia", status: "complete" },
@@ -170,6 +192,8 @@ const dummyPatients: Patient[] = [
     lastVisit: "2024-01-11",
     totalRecords: 12,
     status: "active",
+    healthScore: 88,
+    currentMedications: [],
     records: [
       { id: "R012", type: "imaging", title: "Ultrasound", date: "2024-01-11", provider: "Dr. Kim", status: "reviewed" },
       { id: "R013", type: "lab", title: "Hormone Panel", date: "2024-01-11", provider: "Dr. Kim", status: "complete" },
@@ -179,34 +203,46 @@ const dummyPatients: Patient[] = [
 
 const getStatusColor = (status: Patient["status"]) => {
   switch (status) {
-    case "active": return "bg-green-500/10 text-green-500 border-green-500/20";
+    case "active": return "bg-green-500/10 text-green-600 border-green-500/20";
     case "inactive": return "bg-muted text-muted-foreground border-border";
-    case "critical": return "bg-destructive/10 text-destructive border-destructive/20";
+    case "critical": return "bg-red-500/10 text-red-600 border-red-500/20";
   }
 };
 
 const getRecordTypeColor = (type: string) => {
   switch (type) {
-    case "lab": return "bg-blue-500/10 text-blue-500";
-    case "imaging": return "bg-purple-500/10 text-purple-500";
-    case "prescription": return "bg-orange-500/10 text-orange-500";
-    case "notes": return "bg-green-500/10 text-green-500";
+    case "lab": return "bg-blue-500/10 text-blue-600";
+    case "imaging": return "bg-purple-500/10 text-purple-600";
+    case "prescription": return "bg-orange-500/10 text-orange-600";
+    case "notes": return "bg-green-500/10 text-green-600";
     default: return "bg-muted text-muted-foreground";
   }
 };
 
 const getRecordStatusColor = (status: PatientRecord["status"]) => {
   switch (status) {
-    case "complete": return "bg-green-500/10 text-green-500";
-    case "pending": return "bg-yellow-500/10 text-yellow-500";
-    case "reviewed": return "bg-blue-500/10 text-blue-500";
+    case "complete": return "bg-green-500/10 text-green-600";
+    case "pending": return "bg-yellow-500/10 text-yellow-600";
+    case "reviewed": return "bg-blue-500/10 text-blue-600";
   }
+};
+
+const calculateAge = (dob: string) => {
+  const birthDate = new Date(dob);
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+    age--;
+  }
+  return age;
 };
 
 export default function HospitalPatients() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [loading] = useState(false);
 
   const filteredPatients = dummyPatients.filter(patient => {
     const matchesSearch = patient.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -216,26 +252,38 @@ export default function HospitalPatients() {
     return matchesSearch && matchesStatus;
   });
 
-  const calculateAge = (dob: string) => {
-    const birthDate = new Date(dob);
-    const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const monthDiff = today.getMonth() - birthDate.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    return age;
-  };
-
   return (
     <HospitalLayout>
-      <div className="-m-6 lg:-m-8 flex flex-col h-[calc(100vh-4rem)] lg:h-screen">
+      <div className="space-y-6 animate-fade-in">
         {/* Header */}
-        <div className="p-4 md:p-6 border-b border-border bg-background">
-          <h1 className="text-xl md:text-2xl font-bold text-foreground mb-4">Patient Records</h1>
-          <div className="flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
+              Patient Records
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              View and manage patient information
+            </p>
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-full sm:w-48">
+              <Filter className="w-4 h-4 mr-2" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Patients</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="critical">Critical</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Search */}
+        <Card className="hospi-card">
+          <CardContent className="p-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 placeholder="Search by name, email, or patient ID..."
                 value={searchTerm}
@@ -243,331 +291,280 @@ export default function HospitalPatients() {
                 className="pl-10"
               />
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant={statusFilter === "all" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setStatusFilter("all")}
-              >
-                All
-              </Button>
-              <Button
-                variant={statusFilter === "active" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setStatusFilter("active")}
-              >
-                Active
-              </Button>
-              <Button
-                variant={statusFilter === "critical" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setStatusFilter("critical")}
-              >
-                Critical
-              </Button>
-              <Button
-                variant={statusFilter === "inactive" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setStatusFilter("inactive")}
-              >
-                Inactive
-              </Button>
-            </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        {/* Main Content */}
-        <div className="flex flex-1 overflow-hidden bg-background">
-          {/* Patient List */}
-          <div className={`${selectedPatient ? 'hidden lg:block lg:w-2/5 xl:w-1/3' : 'w-full'} border-r border-border bg-background`}>
-            <ScrollArea className="h-full">
-              <div className="p-3 md:p-4 space-y-2">
-                {filteredPatients.length === 0 ? (
-                  <div className="text-center py-12 text-muted-foreground">
-                    <User className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                    <p>No patients found</p>
-                  </div>
-                ) : (
-                  filteredPatients.map((patient) => (
-                    <Card
-                      key={patient.id}
-                      className={`cursor-pointer transition-all hover:shadow-md ${
-                        selectedPatient?.id === patient.id ? 'ring-2 ring-primary' : ''
-                      }`}
-                      onClick={() => setSelectedPatient(patient)}
-                    >
-                      <CardContent className="p-3 md:p-4">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-2 md:gap-3 min-w-0">
-                            <div className="h-9 w-9 md:h-10 md:w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                              <span className="text-primary font-semibold text-xs md:text-sm">
-                                {patient.fullName.split(' ').map(n => n[0]).join('')}
-                              </span>
-                            </div>
-                            <div className="min-w-0">
-                              <h3 className="font-medium text-foreground text-sm md:text-base truncate">{patient.fullName}</h3>
-                              <p className="text-xs md:text-sm text-muted-foreground">{patient.id} • {calculateAge(patient.dateOfBirth)} yrs</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1 md:gap-2 shrink-0">
-                            <Badge variant="outline" className={`text-xs ${getStatusColor(patient.status)}`}>
-                              {patient.status}
-                            </Badge>
-                            <ChevronRight className="h-4 w-4 text-muted-foreground hidden sm:block" />
-                          </div>
+        {/* Patient List */}
+        <Card className="hospi-card">
+          <CardHeader>
+            <CardTitle className="font-display flex items-center gap-2">
+              <User className="w-5 h-5" />
+              {statusFilter === 'all' ? 'All Patients' : `${statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)} Patients`}
+              <Badge variant="secondary" className="ml-2">{filteredPatients.length}</Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+              <div className="space-y-4">
+                {[1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} className="h-20" />
+                ))}
+              </div>
+            ) : filteredPatients.length === 0 ? (
+              <div className="text-center py-12">
+                <User className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="font-semibold text-lg mb-2">No patients found</h3>
+                <p className="text-muted-foreground">
+                  {searchTerm ? "Try adjusting your search" : "No patients match the selected filter"}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filteredPatients.map((patient) => (
+                  <div
+                    key={patient.id}
+                    className="p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors cursor-pointer"
+                    onClick={() => setSelectedPatient(patient)}
+                  >
+                    <div className="flex items-start gap-4">
+                      <Avatar className="h-10 w-10 sm:h-12 sm:w-12">
+                        <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                          {patient.fullName.split(' ').map(n => n[0]).join('')}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-1">
+                          <p className="font-medium truncate">{patient.fullName}</p>
+                          <Badge variant="outline" className={`w-fit text-xs ${getStatusColor(patient.status)}`}>
+                            {patient.status}
+                          </Badge>
                         </div>
-                        <div className="mt-2 md:mt-3 flex items-center gap-3 md:gap-4 text-xs md:text-sm text-muted-foreground">
+                        <p className="text-sm text-muted-foreground mb-2">
+                          {patient.id} • {calculateAge(patient.dateOfBirth)} years • {patient.gender}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                           <span className="flex items-center gap-1">
-                            <FileText className="h-3 w-3" />
+                            <FileText className="w-3 h-3" />
                             {patient.totalRecords} records
                           </span>
                           <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" />
-                            <span className="hidden sm:inline">Last visit: </span>{new Date(patient.lastVisit).toLocaleDateString()}
+                            <Clock className="w-3 h-3" />
+                            Last: {new Date(patient.lastVisit).toLocaleDateString()}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Heart className="w-3 h-3" />
+                            Score: {patient.healthScore}
                           </span>
                         </div>
-                      </CardContent>
-                    </Card>
-                  ))
-                )}
-              </div>
-            </ScrollArea>
-          </div>
-
-          {/* Patient Detail Panel */}
-          {selectedPatient ? (
-            <div className="flex-1 overflow-hidden bg-background">
-              <ScrollArea className="h-full">
-                <div className="p-4 md:p-6">
-                  {/* Detail Header */}
-                  <div className="flex items-start justify-between mb-4 md:mb-6 gap-4">
-                    <div className="flex items-center gap-3 md:gap-4 min-w-0">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="lg:hidden shrink-0"
-                        onClick={() => setSelectedPatient(null)}
-                      >
-                        <X className="h-5 w-5" />
+                      </div>
+                      <Button variant="ghost" size="icon" className="shrink-0">
+                        <ChevronRight className="w-5 h-5" />
                       </Button>
-                      <div className="h-12 w-12 md:h-16 md:w-16 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                        <span className="text-primary font-bold text-lg md:text-xl">
-                          {selectedPatient.fullName.split(' ').map(n => n[0]).join('')}
-                        </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Patient Detail Sheet */}
+        <Sheet open={!!selectedPatient} onOpenChange={() => setSelectedPatient(null)}>
+          <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
+            {selectedPatient && (
+              <>
+                <SheetHeader className="pb-4">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-12 w-12">
+                      <AvatarFallback className="bg-primary/10 text-primary font-bold">
+                        {selectedPatient.fullName.split(' ').map(n => n[0]).join('')}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <SheetTitle>{selectedPatient.fullName}</SheetTitle>
+                      <SheetDescription>PID: {selectedPatient.id}</SheetDescription>
+                    </div>
+                  </div>
+                </SheetHeader>
+
+                <div className="space-y-6">
+                  {/* Status & Health Score */}
+                  <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
+                    <span className="text-sm font-medium">Status</span>
+                    <Badge variant="outline" className={getStatusColor(selectedPatient.status)}>
+                      {selectedPatient.status.charAt(0).toUpperCase() + selectedPatient.status.slice(1)}
+                    </Badge>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="p-4 rounded-lg border bg-gradient-to-br from-green-500/5 to-green-500/10">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Heart className="w-4 h-4 text-green-600" />
+                        <span className="text-xs text-muted-foreground">Health Score</span>
                       </div>
-                      <div className="min-w-0">
-                        <h2 className="text-lg md:text-2xl font-bold text-foreground truncate">{selectedPatient.fullName}</h2>
-                        <p className="text-sm md:text-base text-muted-foreground truncate">{selectedPatient.id} • {selectedPatient.gender} • {calculateAge(selectedPatient.dateOfBirth)} yrs</p>
-                        <Badge variant="outline" className={`mt-1 md:mt-2 text-xs ${getStatusColor(selectedPatient.status)}`}>
-                          {selectedPatient.status.charAt(0).toUpperCase() + selectedPatient.status.slice(1)}
-                        </Badge>
+                      <p className="text-2xl font-bold text-green-600">{selectedPatient.healthScore}</p>
+                      <Progress value={selectedPatient.healthScore} className="mt-2 h-1.5" />
+                    </div>
+                    <div className="p-4 rounded-lg border">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Droplets className="w-4 h-4 text-red-500" />
+                        <span className="text-xs text-muted-foreground">Blood Type</span>
                       </div>
+                      <p className="text-2xl font-bold">{selectedPatient.bloodType}</p>
                     </div>
                   </div>
 
-                  <Tabs defaultValue="overview" className="w-full">
+                  <Separator />
+
+                  {/* Tabs for different sections */}
+                  <Tabs defaultValue="details" className="w-full">
                     <TabsList className="grid w-full grid-cols-3">
-                      <TabsTrigger value="overview" className="text-xs md:text-sm">Overview</TabsTrigger>
-                      <TabsTrigger value="records" className="text-xs md:text-sm">Records</TabsTrigger>
-                      <TabsTrigger value="history" className="text-xs md:text-sm">History</TabsTrigger>
+                      <TabsTrigger value="details">Details</TabsTrigger>
+                      <TabsTrigger value="records">Records</TabsTrigger>
+                      <TabsTrigger value="contact">Contact</TabsTrigger>
                     </TabsList>
 
-                    <TabsContent value="overview" className="mt-4 md:mt-6 space-y-4 md:space-y-6">
-                      {/* Contact Information */}
-                      <Card>
-                        <CardHeader className="pb-2 md:pb-4">
-                          <CardTitle className="text-base md:text-lg">Contact Information</CardTitle>
-                        </CardHeader>
-                        <CardContent className="grid gap-3 md:gap-4">
-                          <div className="flex items-center gap-3">
-                            <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
-                            <div className="min-w-0">
-                              <p className="text-xs md:text-sm text-muted-foreground">Email</p>
-                              <p className="font-medium text-sm md:text-base truncate">{selectedPatient.email}</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <Phone className="h-4 w-4 text-muted-foreground shrink-0" />
-                            <div className="min-w-0">
-                              <p className="text-xs md:text-sm text-muted-foreground">Phone</p>
-                              <p className="font-medium text-sm md:text-base">{selectedPatient.phone}</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <MapPin className="h-4 w-4 text-muted-foreground shrink-0" />
-                            <div className="min-w-0">
-                              <p className="text-xs md:text-sm text-muted-foreground">Address</p>
-                              <p className="font-medium text-sm md:text-base">{selectedPatient.address}</p>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-
-                      <Card>
-                        <CardHeader className="pb-2 md:pb-4">
-                          <CardTitle className="text-base md:text-lg">Medical Information</CardTitle>
-                        </CardHeader>
-                        <CardContent className="grid gap-3 md:gap-4 grid-cols-2 md:grid-cols-3">
-                          <div className="flex items-center gap-2 md:gap-3">
-                            <Droplets className="h-4 w-4 text-red-500 shrink-0" />
-                            <div>
-                              <p className="text-xs md:text-sm text-muted-foreground">Blood Type</p>
-                              <p className="font-medium text-sm md:text-base">{selectedPatient.bloodType}</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2 md:gap-3">
-                            <Calendar className="h-4 w-4 text-muted-foreground shrink-0" />
-                            <div>
-                              <p className="text-xs md:text-sm text-muted-foreground">DOB</p>
-                              <p className="font-medium text-sm md:text-base">{new Date(selectedPatient.dateOfBirth).toLocaleDateString()}</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2 md:gap-3 col-span-2 md:col-span-1">
-                            <Activity className="h-4 w-4 text-muted-foreground shrink-0" />
-                            <div>
-                              <p className="text-xs md:text-sm text-muted-foreground">Last Visit</p>
-                              <p className="font-medium text-sm md:text-base">{new Date(selectedPatient.lastVisit).toLocaleDateString()}</p>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
+                    <TabsContent value="details" className="mt-4 space-y-4">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="p-3 rounded-lg border">
+                          <p className="text-xs text-muted-foreground">Age</p>
+                          <p className="font-medium">{calculateAge(selectedPatient.dateOfBirth)} years</p>
+                        </div>
+                        <div className="p-3 rounded-lg border">
+                          <p className="text-xs text-muted-foreground">Gender</p>
+                          <p className="font-medium">{selectedPatient.gender}</p>
+                        </div>
+                        <div className="p-3 rounded-lg border">
+                          <p className="text-xs text-muted-foreground">DOB</p>
+                          <p className="font-medium">{new Date(selectedPatient.dateOfBirth).toLocaleDateString()}</p>
+                        </div>
+                        <div className="p-3 rounded-lg border">
+                          <p className="text-xs text-muted-foreground">Last Visit</p>
+                          <p className="font-medium">{new Date(selectedPatient.lastVisit).toLocaleDateString()}</p>
+                        </div>
+                      </div>
 
                       {/* Allergies */}
-                      <Card>
-                        <CardHeader className="pb-2 md:pb-4">
-                          <CardTitle className="text-base md:text-lg flex items-center gap-2">
-                            <AlertCircle className="h-4 w-4 text-destructive" />
-                            Allergies
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          {selectedPatient.allergies.length > 0 ? (
-                            <div className="flex flex-wrap gap-2">
-                              {selectedPatient.allergies.map((allergy, index) => (
-                                <Badge key={index} variant="destructive" className="bg-destructive/10 text-destructive text-xs">
-                                  {allergy}
-                                </Badge>
-                              ))}
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 text-destructive" />
+                          Allergies
+                        </h4>
+                        {selectedPatient.allergies.length > 0 ? (
+                          <div className="flex flex-wrap gap-2">
+                            {selectedPatient.allergies.map((allergy, idx) => (
+                              <Badge key={idx} variant="destructive" className="bg-destructive/10 text-destructive">
+                                {allergy}
+                              </Badge>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-sm text-muted-foreground">No known allergies</p>
+                        )}
+                      </div>
+
+                      {/* Medications */}
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Current Medications</h4>
+                        {selectedPatient.currentMedications.length > 0 ? (
+                          <div className="flex flex-wrap gap-2">
+                            {selectedPatient.currentMedications.map((med, idx) => (
+                              <Badge key={idx} variant="outline" className="gap-1">
+                                <Pill className="w-3 h-3" />
+                                {med}
+                              </Badge>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-sm text-muted-foreground">No current medications</p>
+                        )}
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="records" className="mt-4 space-y-3">
+                      <p className="text-sm text-muted-foreground">{selectedPatient.totalRecords} records on file</p>
+                      {selectedPatient.records.map((record) => (
+                        <div
+                          key={record.id}
+                          className="flex items-center justify-between p-3 rounded-lg border hover:bg-muted/50 transition-colors"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <Badge className={`${getRecordTypeColor(record.type)} shrink-0`}>
+                              {record.type}
+                            </Badge>
+                            <div className="min-w-0">
+                              <p className="font-medium text-sm truncate">{record.title}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {new Date(record.date).toLocaleDateString()} • {record.provider}
+                              </p>
                             </div>
-                          ) : (
-                            <p className="text-sm text-muted-foreground">No known allergies</p>
-                          )}
-                        </CardContent>
-                      </Card>
-
-                      {/* Emergency Contact */}
-                      <Card>
-                        <CardHeader className="pb-2 md:pb-4">
-                          <CardTitle className="text-base md:text-lg flex items-center gap-2">
-                            <Heart className="h-4 w-4 text-red-500" />
-                            Emergency Contact
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="grid gap-3 md:gap-4 grid-cols-1 sm:grid-cols-2">
-                          <div>
-                            <p className="text-xs md:text-sm text-muted-foreground">Name</p>
-                            <p className="font-medium text-sm md:text-base">{selectedPatient.emergencyContact}</p>
                           </div>
-                          <div>
-                            <p className="text-xs md:text-sm text-muted-foreground">Phone</p>
-                            <p className="font-medium text-sm md:text-base">{selectedPatient.emergencyPhone}</p>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <Badge variant="outline" className={`${getRecordStatusColor(record.status)} text-xs`}>
+                              {record.status}
+                            </Badge>
+                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                              <Eye className="h-4 w-4" />
+                            </Button>
                           </div>
-                        </CardContent>
-                      </Card>
+                        </div>
+                      ))}
                     </TabsContent>
 
-                    <TabsContent value="records" className="mt-4 md:mt-6">
-                      <Card>
-                        <CardHeader className="pb-2 md:pb-4">
-                          <CardTitle className="text-base md:text-lg">Medical Records</CardTitle>
-                          <CardDescription className="text-xs md:text-sm">
-                            {selectedPatient.totalRecords} total records on file
-                          </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="space-y-2 md:space-y-3">
-                            {selectedPatient.records.map((record) => (
-                              <div
-                                key={record.id}
-                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 md:p-4 rounded-lg border border-border hover:bg-muted/50 transition-colors"
-                              >
-                                <div className="flex items-center gap-2 md:gap-3 min-w-0">
-                                  <Badge className={`${getRecordTypeColor(record.type)} text-xs shrink-0`}>
-                                    {record.type}
-                                  </Badge>
-                                  <div className="min-w-0">
-                                    <p className="font-medium text-sm md:text-base truncate">{record.title}</p>
-                                    <p className="text-xs md:text-sm text-muted-foreground">
-                                      {new Date(record.date).toLocaleDateString()} • {record.provider}
-                                    </p>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-2 justify-end">
-                                  <Badge variant="outline" className={`${getRecordStatusColor(record.status)} text-xs`}>
-                                    {record.status}
-                                  </Badge>
-                                  <Button variant="ghost" size="icon" className="h-8 w-8">
-                                    <Eye className="h-4 w-4" />
-                                  </Button>
-                                  <Button variant="ghost" size="icon" className="h-8 w-8">
-                                    <Download className="h-4 w-4" />
-                                  </Button>
-                                </div>
-                              </div>
-                            ))}
+                    <TabsContent value="contact" className="mt-4 space-y-4">
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3 p-3 rounded-lg border">
+                          <Mail className="w-4 h-4 text-muted-foreground shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-xs text-muted-foreground">Email</p>
+                            <p className="font-medium text-sm truncate">{selectedPatient.email}</p>
                           </div>
-                        </CardContent>
-                      </Card>
-                    </TabsContent>
+                        </div>
+                        <div className="flex items-center gap-3 p-3 rounded-lg border">
+                          <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
+                          <div>
+                            <p className="text-xs text-muted-foreground">Phone</p>
+                            <p className="font-medium text-sm">{selectedPatient.phone}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3 p-3 rounded-lg border">
+                          <MapPin className="w-4 h-4 text-muted-foreground shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-xs text-muted-foreground">Address</p>
+                            <p className="font-medium text-sm">{selectedPatient.address}</p>
+                          </div>
+                        </div>
+                      </div>
 
-                    <TabsContent value="history" className="mt-4 md:mt-6">
-                      <Card>
-                        <CardHeader className="pb-2 md:pb-4">
-                          <CardTitle className="text-base md:text-lg">Visit History</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="space-y-3 md:space-y-4">
-                            {[
-                              { date: "2024-01-10", type: "Regular Checkup", provider: "Dr. Wilson", notes: "Routine examination, all vitals normal" },
-                              { date: "2023-12-15", type: "Lab Work", provider: "Dr. Wilson", notes: "Annual blood work completed" },
-                              { date: "2023-11-20", type: "Specialist Referral", provider: "Dr. Chen", notes: "Referred for cardiology consultation" },
-                              { date: "2023-10-05", type: "Follow-up", provider: "Dr. Wilson", notes: "Post-procedure follow-up, healing well" },
-                            ].map((visit, index) => (
-                              <div key={index} className="flex gap-3 md:gap-4">
-                                <div className="flex flex-col items-center">
-                                  <div className="h-2.5 w-2.5 md:h-3 md:w-3 rounded-full bg-primary shrink-0" />
-                                  {index < 3 && <div className="w-0.5 flex-1 bg-border mt-2" />}
-                                </div>
-                                <div className="flex-1 pb-3 md:pb-4 min-w-0">
-                                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                                    <p className="font-medium text-sm md:text-base">{visit.type}</p>
-                                    <span className="text-xs md:text-sm text-muted-foreground">
-                                      {new Date(visit.date).toLocaleDateString()}
-                                    </span>
-                                  </div>
-                                  <p className="text-xs md:text-sm text-muted-foreground">{visit.provider}</p>
-                                  <p className="text-xs md:text-sm mt-1">{visit.notes}</p>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </CardContent>
-                      </Card>
+                      <Separator />
+
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
+                          <Heart className="w-4 h-4 text-red-500" />
+                          Emergency Contact
+                        </h4>
+                        <div className="p-3 rounded-lg border">
+                          <p className="font-medium">{selectedPatient.emergencyContact}</p>
+                          <p className="text-sm text-muted-foreground">{selectedPatient.emergencyPhone}</p>
+                        </div>
+                      </div>
                     </TabsContent>
                   </Tabs>
+
+                  <div className="pt-4 flex gap-3">
+                    <Button className="flex-1 gap-2">
+                      <Eye className="w-4 h-4" />
+                      View Full Records
+                    </Button>
+                    <Button variant="outline" onClick={() => setSelectedPatient(null)}>
+                      Close
+                    </Button>
+                  </div>
                 </div>
-              </ScrollArea>
-            </div>
-          ) : (
-            <div className="hidden lg:flex flex-1 items-center justify-center text-muted-foreground bg-muted/20">
-              <div className="text-center">
-                <User className="h-12 w-12 md:h-16 md:w-16 mx-auto mb-4 opacity-50" />
-                <p className="text-base md:text-lg font-medium">Select a patient</p>
-                <p className="text-xs md:text-sm">Choose a patient from the list to view their details</p>
-              </div>
-            </div>
-          )}
-        </div>
+              </>
+            )}
+          </SheetContent>
+        </Sheet>
       </div>
     </HospitalLayout>
   );
